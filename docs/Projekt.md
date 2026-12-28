@@ -26,4 +26,4 @@ Deshalb gibt es einen kleinen Helfer für macOS. Nach dem Koppeln kann ich auf d
 
 SwipeClean ist ein Projekt zum Selbstbauen. Für die erste Runde reichen Xcode, ein iPhone ab iOS 17 und ein paar Testfotos. OneDrive, Paperless-ngx und die KI-Funktionen kannst du später einzeln einrichten.
 
-[Zurück zur Projektübersicht](../README.md) · [Philip Lorenz](https://me.philiplorenz.com)
+[Zurück zur Projektübersicht](../README.md) · [Beitrag mit Bildergalerie im Blog lesen](https://me.philiplorenz.com/projekte/swipeclean)

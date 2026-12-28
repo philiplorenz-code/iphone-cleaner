@@ -2,7 +2,7 @@
 
 **Wieso liegt die Bordkarte vom letzten Sommer noch zwischen den Urlaubsfotos?** Ich wollte beim Aufräumen weniger durch Menüs tippen. Also habe ich SwipeClean gebaut. Die App zeigt dir eine Aufnahme nach der anderen und merkt sich, wo du aufgehört hast.
 
-[Auf dem iPhone installieren](docs/Anleitung.md#auf-dem-iphone-installieren) · [OneDrive einrichten](docs/Anleitung.md#onedrive-für-private-microsoft-konten) · [Wie die App entstanden ist](docs/Projekt.md)
+[Auf dem iPhone installieren](docs/Anleitung.md#auf-dem-iphone-installieren) · [OneDrive einrichten](docs/Anleitung.md#onedrive-für-private-microsoft-konten) · [Wie die App entstanden ist](https://me.philiplorenz.com/projekte/swipeclean)
 
 ## Drei Gesten für die Mediathek
 
@@ -27,12 +27,26 @@ Nach dem Upload lädt SwipeClean jede Datei über WLAN noch einmal herunter und 
 > [!IMPORTANT]
 > Bei aktiven iCloud-Fotos löscht du auf allen synchronisierten Geräten. Die Dateiprüfung ersetzt kein Backup deiner Fotos-Mediathek. Aus dem Archiv lassen sich Bilder zurückholen, Live Photos derzeit nur als Standbild.
 
+## Kann die Bordkarte weg?
+
+Im Fotostapel taucht das Ticket nach Lissabon auf. Der Scanner erkennt die Bordkarte. Vor dem Löschen kannst du noch einmal durchsehen, was im Archiv landen soll und was weg darf.
+
+| Fotostapel | Texterkennung | Auswahl prüfen |
+| :---: | :---: | :---: |
+| <a href="docs/screenshots/stapel.png"><img src="docs/screenshots/stapel.png" alt="Bordkarte von Berlin nach Lissabon im Fotostapel" width="244"></a> | <a href="docs/screenshots/scanner.png"><img src="docs/screenshots/scanner.png" alt="Der Scanner erkennt das Ticket auf dem iPhone" width="244"></a> | <a href="docs/screenshots/auswahl.png"><img src="docs/screenshots/auswahl.png" alt="Für OneDrive und zum Löschen vorgemerkte Fotos" width="244"></a> |
+
+Die Aufnahmen stammen aus dem iPhone-Simulator und zeigen Beispieldaten. Ein Klick öffnet das jeweilige Bild in voller Größe.
+
 ## Was sonst noch liegen bleibt
 
 - **Screenshots und Belege.** Die lokale Texterkennung hilft beim Finden von Tickets und Rechnungen. Einen Beleg kannst du als PDF an Paperless-ngx schicken.
 - **Große Videos.** Sieh dir die größten messbaren Originale zuerst an. Die Statistik trennt Dateigrößen vom freien Gerätespeicher.
 - **Kontakte.** Vergleiche Einträge mit derselben Nummer oder E-Mail-Adresse und ergänze fehlende Daten aus einer Signatur.
 - **Notizen und Newsletter.** Der [Mac-Helfer](docs/Anleitung.md#mac-für-notizen-und-newsletter) findet alte Notizen und gruppiert Newsletter nach Absender. Du entscheidest, ob du ein Abmeldeziel öffnest.
+
+| Doppelte Notizen | Newsletter nach Absender |
+| :---: | :---: |
+| <a href="docs/screenshots/notizen.png"><img src="docs/screenshots/notizen.png" alt="Identische Einkaufszettel in der Notizübersicht" width="244"></a> | <a href="docs/screenshots/newsletter.png"><img src="docs/screenshots/newsletter.png" alt="Häufigkeit und Abmeldemöglichkeiten pro Absender" width="244"></a> |
 
 ## Selbst bauen
 
