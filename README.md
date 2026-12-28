@@ -55,7 +55,7 @@ Die Aufnahmen stammen aus dem iPhone-Simulator und zeigen Beispieldaten. Ein Kli
 
 - **Screenshots und Belege.** Die lokale Texterkennung hilft beim Finden von Tickets und Rechnungen. Einen Beleg kannst du als PDF an Paperless-ngx schicken.
 - **Große Videos.** Sieh dir die größten messbaren Originale zuerst an. Die Statistik trennt Dateigrößen vom freien Gerätespeicher.
-- **Kontakte.** Vergleiche Einträge mit derselben Nummer oder E-Mail-Adresse und ergänze fehlende Daten aus einer Signatur.
+- **Kontakte.** Vergleiche [mögliche Dubletten](docs/Anleitung.md#kontakte) als Paar, wähle die Karte, die bleiben soll, und prüfe fehlende Angaben. Löschen erfordert eine eigene Bestätigung.
 - **Notizen und Newsletter.** Der [Mac-Helfer](docs/Anleitung.md#mac-für-notizen-und-newsletter) findet alte Notizen und gruppiert Newsletter nach Absender. Du entscheidest, ob du ein Abmeldeziel öffnest.
 
 | Doppelte Notizen | Newsletter nach Absender |

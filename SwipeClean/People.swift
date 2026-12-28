@@ -8,17 +8,10 @@ struct People: View {
   @State var mode = "Alle"
   @State var query = ""
   @State var status = ""
-  @State var matches = [String: [CNContact]]()
+  @State var pairs = [ContactPair]()
+  @State var notice = ""
+  @State var requestID = UUID()
   let store = CNContactStore()
-  static func digits(_ number: String) -> String {
-    var value = number.filter(\.isNumber)
-    if value.hasPrefix("00") {
-      value = String(value.dropFirst(2))
-    } else if value.hasPrefix("0") {
-      value = "49" + value.dropFirst()
-    }
-    return value
-  }
   static func title(_ c: CNContact) -> String {
     CNContactFormatter.string(from: c, style: .fullName) ?? c.emailAddresses.first.map {
       $0.value as String
@@ -34,45 +27,39 @@ struct People: View {
     return a
   }
   func load() async {
+    let current = UUID()
+    requestID = current
     do {
       guard try await store.requestAccess(for: .contacts) else {
+        list = []
+        pairs = []
+        duplicate = []
         status = "Kontaktzugriff in den Einstellungen erlauben."
         return
       }
-      let rows = try await Task.detached {
-        let req = CNContactFetchRequest(keysToFetch: [
-          CNContactGivenNameKey as NSString, CNContactFamilyNameKey as NSString,
-          CNContactJobTitleKey as NSString,
-          CNContactFormatter.descriptorForRequiredKeys(for: .fullName),
-          CNContactPhoneNumbersKey as NSString, CNContactEmailAddressesKey as NSString,
-          CNContactOrganizationNameKey as NSString, CNContactUrlAddressesKey as NSString,
-        ])
+      let (rows, found) = try await Task.detached {
+        let req = CNContactFetchRequest(keysToFetch: ContactPair.fields)
         req.sortOrder = .userDefault
         var rows = [CNContact]()
         try CNContactStore().enumerateContacts(with: req) { c, _ in rows.append(c) }
-        return rows
+        return (rows, ContactPair.pairs(rows))
       }.value
-      var index = [String: Set<String>]()
-      for c in rows {
-        for phone in c.phoneNumbers {
-          let value = Self.digits(phone.value.stringValue)
-          if value.count >= 7 { index[value, default: []].insert(c.identifier) }
-        }
-        for email in c.emailAddresses {
-          let value = (email.value as String).lowercased()
-          if !value.isEmpty { index[value, default: []].insert(c.identifier) }
-        }
-      }
-      let byID = Dictionary(uniqueKeysWithValues: rows.map { ($0.identifier, $0) })
-      var mapping = [String: Set<String>]()
-      for group in index.values where group.count > 1 {
-        for id in group { mapping[id, default: []].formUnion(group.subtracting([id])) }
-      }
-      matches = mapping.mapValues { $0.compactMap { byID[$0] } }
-      duplicate = Set(index.values.filter { $0.count > 1 }.flatMap { $0 })
+      guard requestID == current else { return }
+      pairs = found
+      duplicate = Set(found.flatMap(\.id))
       list = rows
       status = ""
     } catch { status = error.localizedDescription }
+  }
+  func matches(_ c: CNContact) -> Bool {
+    let fields =
+      [Self.title(c), c.organizationName] + c.emailAddresses.map { $0.value as String }
+      + c.phoneNumbers.map { $0.value.stringValue }
+    return query.isEmpty || fields.joined(separator: " ").localizedCaseInsensitiveContains(query)
+  }
+  func saved(_ message: String) {
+    notice = message
+    Task { await load() }
   }
   var body: some View {
     List {
@@ -82,24 +69,35 @@ struct People: View {
       Text("\(list.count) Kontakte · \(duplicate.count) mit Überschneidungen").font(.footnote)
       if !status.isEmpty { Text(status) }
       if list.isEmpty { Button("Kontakte prüfen") { Task { await load() } } }
-      ForEach(
-        list.filter { c in
-          let hit =
-            query.isEmpty
-            || (Self.title(c) + " " + c.organizationName + " "
-              + c.emailAddresses.map { $0.value as String }.joined(separator: " "))
-              .localizedCaseInsensitiveContains(query)
-          return hit
-            && (mode == "Alle"
-              || (mode == "Dubletten" ? duplicate.contains(c.identifier) : !issues(c).isEmpty))
-        }, id: \.identifier
-      ) { c in
-        NavigationLink {
-          Person(contact: c, store: store, matches: matches[c.identifier] ?? [])
-        } label: {
-          VStack(alignment: .leading) {
-            Text(Self.title(c))
-            Text(issues(c).joined(separator: " · ")).font(.caption).foregroundStyle(.secondary)
+      if !notice.isEmpty { Label(notice, systemImage: "checkmark.circle").font(.footnote) }
+      if mode == "Dubletten" {
+        Text("Tippe auf ein Paar und wähle, wer bleibt. Ohne Bestätigung wird nichts gelöscht.")
+          .font(.subheadline)
+        if pairs.isEmpty && !list.isEmpty { Text("Keine möglichen Dubletten gefunden.") }
+        ForEach(pairs.filter { matches($0.a) || matches($0.b) }) { pair in
+          NavigationLink {
+            CompareContacts(pair: pair, store: store, onSaved: saved)
+          } label: {
+            VStack(alignment: .leading, spacing: 4) {
+              Text("A · " + Self.title(pair.a)).bold()
+              Text("B · " + Self.title(pair.b)).bold()
+              Text(pair.shared.joined(separator: " · ")).font(.caption).foregroundStyle(.secondary)
+            }
+          }
+        }
+      } else {
+        ForEach(
+          list.filter { matches($0) && (mode == "Alle" || !issues($0).isEmpty) }, id: \.identifier
+        ) { c in
+          NavigationLink {
+            Person(
+              contact: c, store: store, pairs: pairs.filter { $0.id.contains(c.identifier) },
+              onSaved: saved)
+          } label: {
+            VStack(alignment: .leading) {
+              Text(Self.title(c))
+              Text(issues(c).joined(separator: " · ")).font(.caption).foregroundStyle(.secondary)
+            }
           }
         }
       }
@@ -111,7 +109,10 @@ struct People: View {
 struct Person: View {
   let contact: CNContact
   let store: CNContactStore
-  let matches: [CNContact]
+  let pairs: [ContactPair]
+  let onSaved: (String) -> Void
+  @State private var compare: ContactPair?
+  @State private var changed = false
   @State var edit: CNMutableContact?
   @Environment(\.dismiss) var dismiss
   @State var signature = ""
@@ -132,34 +133,12 @@ struct Person: View {
         ForEach(contact.emailAddresses, id: \.identifier) { Text($0.value as String) }
         Text(contact.organizationName)
       }
-      if !matches.isEmpty {
-        Section("Daten aus möglichen Dubletten ergänzen") {
-          ForEach(matches, id: \.identifier) { other in
-            Button(People.title(other)) {
-              let merged = contact.mutableCopy() as! CNMutableContact
-              for phone in other.phoneNumbers
-              where !merged.phoneNumbers.contains(where: {
-                People.digits($0.value.stringValue) == People.digits(phone.value.stringValue)
-              }) {
-                merged.phoneNumbers.append(CNLabeledValue(label: phone.label, value: phone.value))
-              }
-              for email in other.emailAddresses
-              where !merged.emailAddresses.contains(where: {
-                $0.value.lowercased == email.value.lowercased
-              }) {
-                merged.emailAddresses.append(CNLabeledValue(label: email.label, value: email.value))
-              }
-              if merged.givenName.isEmpty { merged.givenName = other.givenName }
-              if merged.familyName.isEmpty { merged.familyName = other.familyName }
-              if merged.organizationName.isEmpty {
-                merged.organizationName = other.organizationName
-              }
-              if merged.jobTitle.isEmpty { merged.jobTitle = other.jobTitle }
-              edit = merged
-            }
+      if !pairs.isEmpty {
+        Section("Mögliche Dubletten") {
+          ForEach(pairs) { pair in
+            let other = pair.a.identifier == contact.identifier ? pair.b : pair.a
+            Button("Mit " + People.title(other) + " vergleichen") { compare = pair }
           }
-          Text("Der zweite Kontakt bleibt erhalten. Vergleiche die Angaben vor dem Speichern.")
-            .font(.footnote)
         }
       }
       Section("Vorschläge prüfen") {
@@ -180,7 +159,7 @@ struct Person: View {
           c.phoneNumbers = c.phoneNumbers.map { item in
             let raw = item.value.stringValue
             return raw.hasPrefix("0") && !raw.hasPrefix("00") && raw.filter(\.isNumber).count >= 7
-              ? item.settingValue(CNPhoneNumber(stringValue: "+" + People.digits(raw))) : item
+              ? item.settingValue(CNPhoneNumber(stringValue: "+" + ContactPair.digits(raw))) : item
           }
           let detector = try? NSDataDetector(
             types: NSTextCheckingResult.CheckingType.phoneNumber.rawValue
@@ -190,7 +169,7 @@ struct Person: View {
           {
             if let phone = match.phoneNumber,
               !c.phoneNumbers.contains(where: {
-                People.digits($0.value.stringValue) == People.digits(phone)
+                ContactPair.digits($0.value.stringValue) == ContactPair.digits(phone)
               })
             {
               c.phoneNumbers.append(
@@ -215,8 +194,22 @@ struct Person: View {
         }
       }
     }.navigationTitle(People.title(contact))
+      .sheet(item: $compare, onDismiss: { if changed { dismiss() } }) { pair in
+        NavigationStack {
+          CompareContacts(pair: pair, store: store) { message in
+            changed = true
+            onSaved(message)
+          }
+        }
+      }
       .sheet(isPresented: Binding(get: { edit != nil }, set: { if !$0 { edit = nil } })) {
-        if let edit { ContactReview(onSave: { dismiss() }, contact: edit, store: store) }
+        if let edit {
+          ContactReview(
+            onSave: {
+              onSaved("Änderungen gespeichert.")
+              dismiss()
+            }, contact: edit, store: store)
+        }
       }
   }
 }

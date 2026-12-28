@@ -117,7 +117,15 @@ Die Mediathek-Kachel öffnet den gewohnten Stapel. **Einstellungen & Dienste** b
 
 Die Prüfung läuft lokal nach Freigabe. Gemeinsame E-Mail-Adressen oder normalisierte Telefonnummern sind Hinweise auf mögliche Dubletten. Der Vorschlag zur deutschen Ländervorwahl setzt deutsche Ortsnummern voraus. Prüfe jede Änderung, insbesondere bei ausländischen Nummern und gemeinsam genutzten Anschlüssen.
 
-Über die Detailansicht lassen sich ergänzende Daten aus einer zweiten Karte übernehmen oder aus einer eingefügten Signatur extrahieren. Eine aus der E-Mail-Domain abgeleitete Website ist unbestätigt. Beim Sichern wird die gewählte Karte aktualisiert. Der zweite Eintrag bleibt erhalten. Es gibt keine automatische Personenrecherche.
+Unter **Kontakte → Dubletten** siehst du jedes direkt übereinstimmende Paar einmal. Die Zeile „Gemeinsam“ zeigt, warum die Karten zusammen angezeigt werden. Bei drei oder mehr Treffern arbeitest du immer nur mit dem geöffneten Paar.
+
+1. Vergleiche A und B. Mit **Ganze Kontaktkarte ansehen** kannst du auch Angaben kontrollieren, die im Vergleich fehlen.
+2. Tippe bei der Karte, die bleiben soll, auf **Behalten**. Bis hierhin ändert sich nichts. **Auswahl prüfen** führt dich zur Vorschau.
+3. **Fehlende Angaben übernehmen** ergänzt auf Wunsch fehlende Vor- und Nachnamen, Firma, Position, Telefonnummern, E-Mail-Adressen und Websites. Vorhandene Werte werden nicht überschrieben. **Nur ergänzen und beide behalten** speichert die angezeigten Ergänzungen ohne Löschung.
+4. Zum Entfernen der anderen Karte prüfe die grüne und die rote Zeile. Tippe auf **Karte A löschen** oder **Karte B löschen** und bestätige im Dialog. Erst dann schreibt SwipeClean die Änderungen in Apple Kontakte. Das Löschen kann sich über iCloud oder andere Konten auf weitere Geräte übertragen. Nicht übernommene Daten wie Adressen, Fotos, Geburtstage und Notizen gehen mit der gelöschten Karte verloren.
+5. Mit **Beide unverändert behalten** schließt du den Vergleich ohne Änderungen. Das Paar bleibt auffindbar. Bei erkannten Verknüpfungen mit weiteren Karten oder veränderten Vergleichsdaten blockiert die App das Speichern.
+
+Über die normale Detailansicht kannst du weiterhin eine Signatur auswerten. Eine aus der E-Mail-Domain abgeleitete Website ist unbestätigt. Es gibt keine automatische Personenrecherche.
 
 ### Mac für Notizen und Newsletter
 
@@ -140,6 +148,8 @@ Bei einer einzelnen Notiz, einem Newsletter-Betreff oder einem OCR-Text lässt s
 
 ```sh
 node Tests/MacReaderTests.js
+xcrun swiftc SwipeClean/ContactPair.swift Tests/ContactPairTests.swift -o /tmp/SwipeClean-contact-tests
+/tmp/SwipeClean-contact-tests
 xcrun swiftc SwipeClean/CleanupRules.swift Tests/CleanupRulesTests.swift -o /tmp/SwipeClean-rules-tests
 /tmp/SwipeClean-rules-tests
 xcrun swiftc SwipeClean/AnalysisCache.swift Tests/AnalysisCacheTests.swift -o /tmp/SwipeClean-cache-tests

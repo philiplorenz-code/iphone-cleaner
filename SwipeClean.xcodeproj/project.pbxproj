@@ -13,9 +13,11 @@
 		2A667FD7507BBD2558F01D46 /* People.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD7438FC22C477D700BCC289 /* People.swift */; };
 		2BAB3D3971D49A2C0C0ACFAD /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 2763B8EB7C371019AEF20BE9 /* Assets.xcassets */; };
 		31B6B2B4E13F454BF90561F8 /* Personal.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D8DD40F29AB6BB13749CCA0 /* Personal.swift */; };
+		35C3493CC187D7E0B9DF6627 /* CompareContacts.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0489DB384B8A6EA43EE42AE /* CompareContacts.swift */; };
 		3D024E62D28615165A8621A7 /* CleanupRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B13139D8A95AC1929B6D90B /* CleanupRules.swift */; };
 		514851BD33B243504F6A4B88 /* OneDrive.swift in Sources */ = {isa = PBXBuildFile; fileRef = D67887919FDC81D747522562 /* OneDrive.swift */; };
 		5290AE7049A7952992453ED2 /* ArchiveIndex.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F70F832D300E1BE7B5F9E3B /* ArchiveIndex.swift */; };
+		5C3153E1C46E7DD78FCD3809 /* ContactPair.swift in Sources */ = {isa = PBXBuildFile; fileRef = 122F8E260957C536F5CB57B0 /* ContactPair.swift */; };
 		61D031CA1E2855B28ABCA05A /* AnalysisCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2EFCCA291FF779FDC25F3A8 /* AnalysisCache.swift */; };
 		620BF46325B7278683DA0590 /* Dashboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89077CE7FF2D4E73DDB455D3 /* Dashboard.swift */; };
 		6F30198EA4E762F67B8B48D6 /* CleanupInbox.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF8C08E01473729734AB02A3 /* CleanupInbox.swift */; };
@@ -38,6 +40,7 @@
 
 /* Begin PBXFileReference section */
 		0DC0238AEA1AC55F9BEF9488 /* Config.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config.xcconfig; sourceTree = "<group>"; };
+		122F8E260957C536F5CB57B0 /* ContactPair.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContactPair.swift; sourceTree = "<group>"; };
 		24D83E0D71F0042DDA21E175 /* Services.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Services.swift; sourceTree = "<group>"; };
 		2763B8EB7C371019AEF20BE9 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		2BD4F0ABAC8E138BE2B9692C /* SwipeClean.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = SwipeClean.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -61,6 +64,7 @@
 		A31EDA02209476BF5DF59416 /* Library.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Library.swift; sourceTree = "<group>"; };
 		AD7438FC22C477D700BCC289 /* People.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = People.swift; sourceTree = "<group>"; };
 		AF8C08E01473729734AB02A3 /* CleanupInbox.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CleanupInbox.swift; sourceTree = "<group>"; };
+		B0489DB384B8A6EA43EE42AE /* CompareContacts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompareContacts.swift; sourceTree = "<group>"; };
 		CA1D5DC84125F2C78DB6931A /* SwipeCleanMac.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SwipeCleanMac.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		D2EFCCA291FF779FDC25F3A8 /* AnalysisCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalysisCache.swift; sourceTree = "<group>"; };
 		D67887919FDC81D747522562 /* OneDrive.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OneDrive.swift; sourceTree = "<group>"; };
@@ -92,6 +96,8 @@
 				78846D6E8BAF8AEE3110EC45 /* BestShots.swift */,
 				AF8C08E01473729734AB02A3 /* CleanupInbox.swift */,
 				3B13139D8A95AC1929B6D90B /* CleanupRules.swift */,
+				B0489DB384B8A6EA43EE42AE /* CompareContacts.swift */,
+				122F8E260957C536F5CB57B0 /* ContactPair.swift */,
 				89077CE7FF2D4E73DDB455D3 /* Dashboard.swift */,
 				7E068AB716005F2B4DD93C4D /* Express.swift */,
 				E067C12B31A47C9B19255A7A /* Gallery.swift */,
@@ -266,6 +272,8 @@
 				7E10A00955888F2F066135B7 /* Bridge.swift in Sources */,
 				6F30198EA4E762F67B8B48D6 /* CleanupInbox.swift in Sources */,
 				3D024E62D28615165A8621A7 /* CleanupRules.swift in Sources */,
+				35C3493CC187D7E0B9DF6627 /* CompareContacts.swift in Sources */,
+				5C3153E1C46E7DD78FCD3809 /* ContactPair.swift in Sources */,
 				620BF46325B7278683DA0590 /* Dashboard.swift in Sources */,
 				FB03B83DA4C58751EE03A387 /* Express.swift in Sources */,
 				A8ED92CF1AE84348A17F3533 /* Gallery.swift in Sources */,
@@ -356,7 +364,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 8;
+				CURRENT_PROJECT_VERSION = 9;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = SwipeClean/Info.plist;
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "SwipeClean zeigt deine Fotos und Videos zum Sortieren an. Gelöscht wird erst nach deiner Bestätigung.";
@@ -367,7 +375,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.3;
+				MARKETING_VERSION = 1.3.1;
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
@@ -402,7 +410,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 8;
+				CURRENT_PROJECT_VERSION = 9;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = SwipeClean/Info.plist;
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "SwipeClean zeigt deine Fotos und Videos zum Sortieren an. Gelöscht wird erst nach deiner Bestätigung.";
@@ -413,7 +421,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.3;
+				MARKETING_VERSION = 1.3.1;
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
