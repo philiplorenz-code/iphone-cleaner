@@ -33,7 +33,7 @@ private struct GalleryClient {
   }
 
   func image(_ photo: ArchivePhoto, full: Bool) async throws -> UIImage {
-    let path = full ? "content" : "thumbnails/0/large/content"
+    let path = full && !photo.video ? "content" : "thumbnails/0/large/content"
     let url = ArchiveIndex.root.appendingPathComponent("items").appendingPathComponent(photo.id)
       .appendingPathComponent(path)
     let (file, response) = try await session.download(for: request(url))
@@ -66,13 +66,13 @@ struct Gallery: View {
   var body: some View {
     ScrollView {
       LazyVStack(alignment: .leading, spacing: 16) {
-        Text("Fotos im SwipeClean-Ordner · nur über WLAN")
+        Text("Fotos und Videos im SwipeClean-Ordner · nur über WLAN")
           .font(.subheadline).foregroundStyle(.secondary).padding(.horizontal)
         if !drive.connected {
           ContentUnavailableView {
             Label("Dein OneDrive-Archiv", systemImage: "cloud")
           } description: {
-            Text(drive.notice ?? "Melde dich an, um archivierte Fotos anzusehen.")
+            Text(drive.notice ?? "Melde dich an, um archivierte Aufnahmen anzusehen.")
           } actions: {
             Button("Mit Microsoft anmelden") { Task { await drive.login() } }.buttonStyle(
               .borderedProminent)
@@ -116,8 +116,8 @@ struct Gallery: View {
             }
           } else if albums.isEmpty {
             ContentUnavailableView(
-              "Noch keine Fotos", systemImage: "photo.on.rectangle.angled",
-              description: Text("Nach dem Hochladen erscheinen deine Bilder hier."))
+              "Noch keine Aufnahmen", systemImage: "photo.on.rectangle.angled",
+              description: Text("Nach dem Hochladen erscheinen deine Aufnahmen hier."))
           }
         }
       }.padding(.vertical)
@@ -168,6 +168,14 @@ private struct RemotePhoto: View {
         } else {
           ProgressView()
         }
+      }.overlay(alignment: .bottomLeading) {
+        if photo.video || photo.part?.kind == "live" {
+          Label(
+            photo.video ? "Video" : "Live", systemImage: photo.video ? "video.fill" : "livephoto"
+          )
+          .font(.caption.bold()).padding(6).background(.black.opacity(0.65), in: Capsule())
+          .foregroundStyle(.white).padding(5)
+        }
       }.frame(width: geo.size.width, height: geo.size.height)
     }.task(id: "\(photo.id)-\(retry)") {
       guard image == nil else { return }
@@ -188,27 +196,55 @@ private struct Viewer: View {
   @State private var restoring = false
   @State private var confirm = false
   @State private var message = ""
+  func download(_ id: String, name: String, hash: String?, to folder: URL) async throws -> URL {
+    let url = ArchiveIndex.root.appendingPathComponent("items").appendingPathComponent(id)
+      .appendingPathComponent("content")
+    let (temp, response) = try await client.session.download(for: client.request(url))
+    defer { try? FileManager.default.removeItem(at: temp) }
+    try client.check(response)
+    if let hash {
+      let actual = try await Task.detached { try digest(temp) }.value
+      guard actual == hash else {
+        throw DriveError("Die Datei hat sich verändert. Import abgebrochen.")
+      }
+    }
+    let ext = (name as NSString).pathExtension
+    let dest = folder.appendingPathComponent(UUID().uuidString).appendingPathExtension(ext)
+    try FileManager.default.moveItem(at: temp, to: dest)
+    return dest
+  }
   func restore(_ item: ArchivePhoto) async {
     restoring = true
     defer { restoring = false }
+    let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: folder) }
     do {
       guard await PHPhotoLibrary.requestAuthorization(for: .addOnly) == .authorized else {
         throw DriveError("Bitte Hinzufügen in Fotos erlauben.")
       }
-      let url = ArchiveIndex.root.appendingPathComponent("items").appendingPathComponent(item.id)
-        .appendingPathComponent("content")
-      let (file, response) = try await client.session.download(for: client.request(url))
-      defer { try? FileManager.default.removeItem(at: file) }
-      try client.check(response)
-      guard let src = CGImageSourceCreateWithURL(file as CFURL, nil), CGImageSourceGetCount(src) > 0
-      else { throw DriveError("Keine lesbare Bilddatei.") }
-      try await PHPhotoLibrary.shared().performChanges {
-        let opt = PHAssetResourceCreationOptions()
-        opt.uniformTypeIdentifier = CGImageSourceGetType(src) as String?
-        opt.originalFilename = (item.name as NSString).lastPathComponent
-        PHAssetCreationRequest.forAsset().addResource(with: .photo, fileURL: file, options: opt)
+      try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+      let file = try await download(item.id, name: item.name, hash: item.part?.hash, to: folder)
+      var motion: URL?
+      if item.part?.kind == "live" {
+        guard let id = item.motionID, let part = item.motion else {
+          throw DriveError("Der Videoteil des Live Photos fehlt oder ist nicht eindeutig.")
+        }
+        motion = try await download(id, name: part.filename, hash: part.hash, to: folder)
       }
-      message = "In Fotos gespeichert."
+      let paired = motion
+      try await PHPhotoLibrary.shared().performChanges {
+        let request = PHAssetCreationRequest.forAsset()
+        if let date = item.part?.date { request.creationDate = date }
+        let opt = PHAssetResourceCreationOptions()
+        opt.originalFilename = (item.name as NSString).lastPathComponent
+        request.addResource(with: item.video ? .video : .photo, fileURL: file, options: opt)
+        if let paired, let part = item.motion {
+          let options = PHAssetResourceCreationOptions()
+          options.originalFilename = (part.filename as NSString).lastPathComponent
+          request.addResource(with: .pairedVideo, fileURL: paired, options: options)
+        }
+      }
+      message = "In Fotos gespeichert. Die OneDrive-Kopie bleibt erhalten."
     } catch { message = error.localizedDescription }
   }
   @Environment(\.dismiss) private var dismiss
@@ -225,18 +261,23 @@ private struct Viewer: View {
           RemotePhoto(photo: photo, client: client, full: true).tag(photo)
         }
       }.tabViewStyle(.page(indexDisplayMode: .never))
+      if current.video { Text("Videovorschau · Zum Abspielen in Fotos sichern").font(.caption) }
       if restoring {
         ProgressView()
       } else {
         Button("In Fotos sichern", systemImage: "square.and.arrow.down") { confirm = true }
-          .alert("Bild in Fotos speichern?", isPresented: $confirm) {
+          .alert("Original in Fotos sichern?", isPresented: $confirm) {
             Button("Abbrechen", role: .cancel) {}
             Button("Sichern") {
               let item = current
               Task { await restore(item) }
             }
           } message: {
-            Text("Es entsteht eine neue Kopie. Live Photos werden als Standbild gesichert.")
+            Text(
+              current.part == nil
+                ? "Ältere Einzeldatei ohne Prüfsumme. Bild und Video werden getrennt importiert. OneDrive behält die Kopie."
+                : "Die App prüft die Originaldateien und erstellt eine neue Kopie. Das Archiv bleibt erhalten."
+            )
           }
       }
       Text(current.name).lineLimit(1).truncationMode(.middle).font(.caption).padding(.horizontal)

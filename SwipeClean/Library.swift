@@ -34,6 +34,8 @@ struct Mark: Codable {
   let edited: Date?
   var hashes: [String]?
   var verified = false
+  var express: Bool?
+  var copies: [CloudCopy]?
 }
 extension PHAsset {
   var live: Bool { mediaSubtypes.contains(.photoLive) }
@@ -61,12 +63,15 @@ extension PHAsset {
   @Published var busy = false
   @Published var analysis: String?
   @Published var similar = Set<String>()
+  @Published var groups = [[String]]()
+  @Published var trip: Date? { didSet { rebuild() } }
   @Published var blurry = Set<String>()
   @Published var total = 0
   @Published var scanned = false
   var byID = [String: PHAsset]()
   var allowed: Bool { access == .authorized || access == .limited }
   var pending: [Mark] { marks.filter { $0.choice != .keep && byID[$0.id] != nil } }
+  var ordinary: [Mark] { pending.filter { $0.express != true } }
   var deletable: [Mark] { pending.filter { $0.choice == .trash || $0.verified } }
   func load() {
     access = PHPhotoLibrary.authorizationStatus(for: .readWrite)
@@ -96,6 +101,7 @@ extension PHAsset {
   func rebuild() {
     let done = Set(marks.map(\.id))
     let items = assets.filter { item in
+      if let trip { return Trip.includes(item.creationDate, on: trip) }
       if month != "Alle Monate" && month != item.month { return false }
       switch filter {
       case .all: return true
@@ -114,6 +120,13 @@ extension PHAsset {
     guard deck.last?.localIdentifier == asset.localIdentifier, !busy else { return }
     marks.append(Mark(id: asset.localIdentifier, choice: choice, edited: asset.modificationDate))
     deck.removeLast()
+    if let trip, deck.isEmpty {
+      var dates = UserDefaults.standard.array(forKey: "trips") as? [Date] ?? []
+      if !dates.contains(where: { Calendar.current.isDate($0, inSameDayAs: trip) }) {
+        dates.append(trip)
+        UserDefaults.standard.set(dates, forKey: "trips")
+      }
+    }
   }
   func undo(_ id: String) {
     marks.removeAll { $0.id == id }
@@ -128,6 +141,7 @@ extension PHAsset {
     for i in 0..<fetch.count {
       let item = fetch.object(at: i)
       guard let mark = valid[item.localIdentifier], mark.edited == item.modificationDate,
+        mark.express != true || (!item.isFavorite && item.restorableOriginal),
         item.canPerform(.delete)
       else {
         error =
@@ -143,7 +157,9 @@ extension PHAsset {
     do {
       try await PHPhotoLibrary.shared().performChanges { PHAssetChangeRequest.deleteAssets(fetch) }
       let ids = Set(selection.map(\.id))
-      let removed = ids.reduce(Int64(0)) { $0 + (sizes[$1] ?? 0) }
+      let removed = ids.filter { byID[$0]?.mediaType == .video }.reduce(Int64(0)) {
+        $0 + (sizes[$1] ?? 0)
+      }
       let prefs = UserDefaults.standard
       prefs.set(prefs.integer(forKey: "removedTotal") + ids.count, forKey: "removedTotal")
       prefs.set(

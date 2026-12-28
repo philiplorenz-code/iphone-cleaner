@@ -4,6 +4,12 @@
 
 [Auf dem iPhone installieren](docs/Anleitung.md#auf-dem-iphone-installieren) · [OneDrive einrichten](docs/Anleitung.md#onedrive-für-private-microsoft-konten) · [Wie die App entstanden ist](https://me.philiplorenz.com/projekte/swipeclean)
 
+## Drei neue Wege zum Aufräumen
+
+- **Zeitreise.** Was hast du heute vor einem Jahr fotografiert? Sortiere den gleichen Kalendertag aus früheren Jahren, sieh deinen Fortschritt im Kalender und lass dich auf Wunsch um 9 Uhr erinnern.
+- **Best Shot.** Vergleiche ähnliche Aufnahmen mit gemeinsamem Zoom. Du wählst den Gewinner. Favoriten sind geschützt, die übrigen Bilder kommen erst in die Prüfliste.
+- **Speicher-Express.** Wähle 1, 5, 10 GB oder ein eigenes Ziel. Lagere ausgewählte Originale in OneDrive aus und hole sie im Archiv einzeln zurück. [So funktioniert der Rückweg](docs/Anleitung.md#speicher-express).
+
 ## Drei Gesten für die Mediathek
 
 <img src="docs/dashboard.png" width="220" align="right" alt="Das SwipeClean-Dashboard im iPhone-Simulator">
@@ -25,7 +31,7 @@ Nach dem Upload lädt SwipeClean jede Datei über WLAN noch einmal herunter und 
 <br clear="right">
 
 > [!IMPORTANT]
-> Bei aktiven iCloud-Fotos löscht du auf allen synchronisierten Geräten. Die Dateiprüfung ersetzt kein Backup deiner Fotos-Mediathek. Aus dem Archiv lassen sich Bilder zurückholen, Live Photos derzeit nur als Standbild.
+> Bei aktiven iCloud-Fotos löscht du auf allen synchronisierten Geräten. Die Dateiprüfung ersetzt kein Backup deiner Fotos-Mediathek. Neue Express-Kopien lassen sich als Foto, Video oder Live Photo zurückholen. Alben und Bearbeitungsverlauf werden nicht rekonstruiert.
 
 ## Kann die Bordkarte weg?
 

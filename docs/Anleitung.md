@@ -44,9 +44,18 @@ Zur Kontrolle lädt SwipeClean jede Datei erneut herunter und vergleicht die SHA
 
 ### Archiv ansehen
 
-Öffne **OneDrive-Archiv** im Dashboard oder tippe in der Auswahl auf **OneDrive-Fotos ansehen**. Die Galerie zeigt Fotos aus dem SwipeClean-App-Ordner und seinen Unterordnern, auch wenn sie in Apple Fotos bereits gelöscht wurden. Andere OneDrive-Ordner und Videos bleiben außen vor. Live Photos erscheinen als Standbild.
+Öffne **OneDrive-Archiv** im Dashboard oder **OneDrive-Archiv ansehen** in der Auswahl. Die Galerie zeigt Fotos und Videovorschauen aus dem SwipeClean-App-Ordner und seinen Unterordnern über WLAN. Tippe auf eine Vorschau und wische seitlich. Zum Abspielen eines Videos sichere es in Fotos.
 
-Tippe eine Vorschau für die Vollbildansicht an und wische seitlich zum nächsten Bild. Das Pfeilsymbol aktualisiert die Galerie. Zum Anzeigen brauchst du WLAN. Die Galerie liest Vorschaubilder und lädt für die große Ansicht die Bilddatei. Sie schreibt nichts in die iPhone-Mediathek und bietet keine Löschaktion an.
+### Speicher-Express
+
+1. Wähle 1, 5, 10 GB oder ein eigenes Ziel in GB und tippe auf **Stapel zusammenstellen**. Die App misst zuerst lokale Videos, bei Bedarf auch Fotos. Sie überspringt Favoriten, bereits sortierte Aufnahmen, nicht löschbare Objekte und komplexe Dateisätze wie bearbeitete Fotos. Messungen großer Mediatheken können dauern. Bei einem Stopp kannst du mit den bisherigen Ergebnissen arbeiten.
+2. Prüfe den Vorschlag. Wische eine Zeile zur Seite, um sie zu überspringen. Mit **Für OneDrive vormerken** landet die Auswahl in einer eigenen Liste. Sie ist später erneut im Speicher-Express erreichbar.
+3. Melde dich bei Microsoft an und starte den Upload. Lass die App im WLAN geöffnet. Für den temporären Export muss noch Platz auf dem Gerät sein. Die App prüft jede Datei nach dem Hochladen per Rückdownload und SHA-256. Vor dem Löschen prüft sie die OneDrive-Dateiversionen erneut. Bei einem Fehler bleiben die Originale erhalten. Entferne einen fehlerhaften Eintrag mit **Zurück**, um ihn erneut auszuwählen.
+4. Bestätige das Entfernen erst nach der Prüfung. **Bei iCloud-Fotos betrifft das alle synchronisierten Geräte.** Das Ziel bezieht sich auf gemessene Originalgrößen. „Zuletzt gelöscht“ und iCloud-Optimierung beeinflussen den tatsächlich frei werdenden Platz.
+5. Mit **Aus OneDrive zurückholen** öffnest du das Archiv. Wähle eine Aufnahme und tippe auf **In Fotos sichern**. Die App prüft neue Express-Dateien und importiert das Original mit Aufnahmedatum als neue Kopie. Die Cloud-Datei bleibt erhalten. Bei einem Live Photo müssen beide Dateien vorhanden sein. Belasse die generierten Dateinamen und die zusammengehörigen Dateien im selben Ordner. Der Name enthält die Prüfsumme und die Zuordnung. Ältere Dateien ohne diese Angaben können nur einzeln und ohne Prüfsummenvergleich zurückgeholt werden.
+
+Alben, Favoritenstatus und Bearbeitungsschritte werden nicht wiederhergestellt. Wiederholtes Importieren erzeugt weitere Kopien.
+
 
 ### Alternativ über die Dateien-App
 
@@ -67,13 +76,17 @@ xcodebuild -project SwipeClean.xcodeproj -scheme SwipeClean \
 
 Die Mediathek-Kachel öffnet den gewohnten Stapel. **Dienste & KI** befindet sich unten in der Übersicht. Alle Funktionen lassen sich unabhängig voneinander nutzen.
 
+### Zeitreise und Best Shot
+
+- In **Zeitreise** zeigt der gewählte Tag die Aufnahmen desselben Kalendertags aus Vorjahren. Bereits sortierte Aufnahmen zählen zum Fortschritt. Der Kalender markiert abgeschlossene Runden. Die tägliche lokale Erinnerung um 09:00 Uhr ist optional.
+- In **Best Shot** startet **Lokale Fotos vergleichen** eine Analyse der verfügbaren Vorschaubilder. Die App gruppiert ähnliche Motive innerhalb von 90 Sekunden und schlägt anhand von Schärfe und Auflösung ein Bild vor. Tippe auf eine Stelle und stelle den gemeinsamen Zoom ein. Wähle deinen Gewinner. Nach deiner Bestätigung werden die übrigen Bilder außer Favoriten zum Löschen vorgemerkt. Prüfe die Auswahl vor dem Löschen.
+
 ### Fotos, Videos und Dokumente
 
 - **Screenshots** öffnet den gefilterten Stapel. Lokale Texterkennung schlägt Kategorien wie Ticket, Beleg und Bestellung vor. Der Scanner zeigt den erkannten Text.
 - **Dokumente & Paperless** untersucht lokal verfügbare Vorschauen anhand von Text und Dokumentumrissen. Bei Bedarf lässt sich eine einzelne Aufnahme aus dem Fotostapel öffnen. Das Ergebnis ist ein Vorschlag. Der PDF-Export verwendet eine Bildvorschau mit bis zu 3200 Pixeln und enthält auch eventuell sichtbare Ränder oder Hintergrundinhalte.
 - Für Paperless-ngx in **Dienste & KI** den HTTPS-Hostnamen und einen persönlichen Token eintragen. Der optionale Build-Wert `PAPERLESS_HOST` in der lokalen Konfiguration stellt nur den Hostnamen vorein. Nach Bestätigung sendet SwipeClean das PDF an `/api/documents/post_document/`. Eine Auftrags-ID bestätigt die Annahme. Kontrolliere die fertige Verarbeitung in Paperless. Die Aufnahme bleibt in Fotos erhalten.
 - **Große Videos & Speicher** sortiert messbare lokale Videodateien nach Größe. Nicht messbare Dateien bleiben sichtbar. Die Statistik summiert nur gemessene Werte ab Version 1.1. Die Größe entfernter Dateien entspricht wegen iCloud und „Zuletzt gelöscht“ nicht unbedingt dem gewonnenen Speicher.
-- **OneDrive-Archiv** → Vollbild → **In Fotos sichern** kopiert die Bilddatei zurück in die Mediathek. Vorhandene Kopien werden nicht dedupliziert. Ein Live Photo wird als Standbild zurückgeholt.
 
 ### Kontakte
 
@@ -102,6 +115,8 @@ Bei einer einzelnen Notiz, einem Newsletter-Betreff oder einem OCR-Text lässt s
 
 ```sh
 node Tests/MacReaderTests.js
+xcrun swiftc SwipeClean/Tools.swift Tests/ToolsTests.swift -o /tmp/SwipeClean-tools-tests
+/tmp/SwipeClean-tools-tests
 xcrun swiftc SwipeClean/ArchiveIndex.swift Tests/ArchiveIndexTests.swift -o /tmp/SwipeClean-index-tests
 /tmp/SwipeClean-index-tests
 ```

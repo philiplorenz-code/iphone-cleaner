@@ -134,10 +134,15 @@ final class OneDrive: NSObject, ObservableObject, ASWebAuthenticationPresentatio
   }
   private var refreshing: Task<Void, Error>?
   func authorize() async throws -> String {
-    if let refreshing { try await refreshing.value; return token }
+    if let refreshing {
+      try await refreshing.value
+      return token
+    }
     if until < Date() {
       guard let refresh = saved() else { throw DriveError("Bitte OneDrive verbinden.") }
-      let task = Task { try await self.exchange(["grant_type": "refresh_token", "refresh_token": refresh]) }
+      let task = Task {
+        try await self.exchange(["grant_type": "refresh_token", "refresh_token": refresh])
+      }
       refreshing = task
       defer { refreshing = nil }
       try await task.value
@@ -146,7 +151,19 @@ final class OneDrive: NSObject, ObservableObject, ASWebAuthenticationPresentatio
   }
 }
 
+struct CloudCopy: Codable {
+  let id: String
+  let tag: String
+}
+
 struct DriveArchive {
+  func check(_ copy: CloudCopy) async throws {
+    let json = try result(
+      await URLSession.shared.data(for: request("items/" + copy.id + "?$select=id,eTag,deleted")))
+    guard json["deleted"] == nil, json["eTag"] as? String == copy.tag else {
+      throw DriveError("Eine OneDrive-Datei hat sich geändert. Die Originale bleiben erhalten.")
+    }
+  }
   let token: String
   private let root = "https://graph.microsoft.com/v1.0/me/drive/"
   private func request(_ path: String) throws -> URLRequest {
@@ -205,7 +222,10 @@ struct DriveArchive {
     }
     return parent
   }
-  func upload(_ file: URL, parent: String, expected: String) async throws {
+  // Consumes the temporary export before downloading the verification copy.
+  func uploadTemporaryExport(_ file: URL, parent: String, expected: String) async throws
+    -> CloudCopy
+  {
     let invalid = CharacterSet(charactersIn: "/\\:*?\"<>|#%").union(.controlCharacters)
     let clean = file.lastPathComponent.components(separatedBy: invalid).joined(separator: "_")
     guard let name = clean.addingPercentEncoding(withAllowedCharacters: .alphanumerics) else {
@@ -227,6 +247,7 @@ struct DriveArchive {
     try handle.seek(toOffset: 0)
     var offset: UInt64 = 0
     var item: String?
+    var tag: String?
     while let chunk = try handle.read(upToCount: 10 * 1024 * 1024), !chunk.isEmpty {
       try Task.checkCancellation()
       var put = URLRequest(url: url)
@@ -236,15 +257,25 @@ struct DriveArchive {
       put.setValue("bytes \(offset)-\(next-1)/\(length)", forHTTPHeaderField: "Content-Range")
       let pair = try await URLSession.shared.upload(for: put, from: chunk)
       let json = try result(pair)
-      if next == length { item = try id(json) }
+      if next == length {
+        item = try id(json)
+        tag = json["eTag"] as? String
+        guard json["name"] as? String == clean else {
+          throw DriveError("Dateiname auf OneDrive weicht ab.")
+        }
+      }
       offset = next
     }
-    guard let item, offset == length else { throw DriveError("Upload unvollständig.") }
+    guard let item, let tag, offset == length else { throw DriveError("Upload unvollständig.") }
+    try handle.close()
+    try FileManager.default.removeItem(at: file)
     let (copy, response) = try await URLSession.shared.download(
       for: request("items/" + item + "/content"))
     defer { try? FileManager.default.removeItem(at: copy) }
-    guard (response as? HTTPURLResponse)?.statusCode == 200, try digest(copy) == expected else {
+    let actual = try await Task.detached { try digest(copy) }.value
+    guard (response as? HTTPURLResponse)?.statusCode == 200, actual == expected else {
       throw DriveError("OneDrive-Kopie stimmt nicht mit dem Original überein.")
     }
+    return CloudCopy(id: item, tag: tag)
   }
 }

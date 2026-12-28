@@ -20,28 +20,34 @@ struct Home: View {
   @Environment(\.scenePhase) var phase
   @Environment(\.dismiss) var dismiss
   @State private var review = false
+  @State private var history = [String]()
   var body: some View {
     NavigationStack {
       Group {
         if lib.allowed {
           VStack(spacing: 16) {
-            HStack {
-              Menu {
-                Picker("Zeitraum", selection: $lib.month) {
-                  ForEach(["Alle Monate"] + lib.months, id: \.self) { Text($0) }
+            if let date = lib.trip {
+              Text(date, format: .dateTime.day().month(.wide)).font(.headline)
+            } else {
+              HStack {
+                Menu {
+                  Picker("Zeitraum", selection: $lib.month) {
+                    ForEach(["Alle Monate"] + lib.months, id: \.self) { Text($0) }
+                  }
+                } label: {
+                  Label(lib.month, systemImage: "calendar")
                 }
-              } label: {
-                Label(lib.month, systemImage: "calendar")
-              }
-              Spacer()
-              Menu {
-                Picker("Medien", selection: $lib.filter) {
-                  ForEach(Filter.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                Spacer()
+                Menu {
+                  Picker("Medien", selection: $lib.filter) {
+                    ForEach(Filter.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                  }
+                } label: {
+                  Label(lib.filter.rawValue, systemImage: "line.3.horizontal.decrease")
                 }
-              } label: {
-                Label(lib.filter.rawValue, systemImage: "line.3.horizontal.decrease")
-              }
-            }.font(.subheadline.weight(.medium)).buttonStyle(.bordered).buttonBorderShape(.capsule)
+              }.font(.subheadline.weight(.medium)).buttonStyle(.bordered).buttonBorderShape(
+                .capsule)
+            }
             VStack(spacing: 6) {
               HStack {
                 Text("\(lib.total-lib.deck.count) von \(lib.total) sortiert")
@@ -68,14 +74,14 @@ struct Home: View {
             }
             HStack {
               Button {
-                if let mark = lib.marks.last { lib.undo(mark.id) }
+                if let id = history.popLast() { lib.undo(id) }
               } label: {
                 Image(systemName: "arrow.uturn.backward").frame(width: 44, height: 44)
-              }.disabled(lib.marks.isEmpty).accessibilityLabel("Zurück")
+              }.disabled(history.isEmpty).accessibilityLabel("Zurück")
               Button {
                 review = true
               } label: {
-                Label("Auswahl prüfen (\(lib.pending.count))", systemImage: "square.stack.3d.up")
+                Label("Auswahl prüfen (\(lib.ordinary.count))", systemImage: "square.stack.3d.up")
                   .frame(maxWidth: .infinity).padding(.vertical, 6)
               }.buttonStyle(.borderedProminent).buttonBorderShape(.capsule)
             }
@@ -121,15 +127,21 @@ struct Home: View {
                 UIApplication.shared.open(URL(string: UIApplication.openSettingsURLString)!)
               }
             }
-            Button("Behaltene erneut zeigen", systemImage: "arrow.counterclockwise") {
-              lib.marks.removeAll { $0.choice == .keep }
-              lib.rebuild()
+            if lib.trip == nil {
+              Button("Behaltene erneut zeigen", systemImage: "arrow.counterclockwise") {
+                lib.marks.removeAll { $0.choice == .keep }
+                lib.rebuild()
+              }
             }
           } label: {
             Image(systemName: "ellipsis.circle")
           }
         }
       }
+    }
+    .onChange(of: lib.marks.map(\.id)) { old, new in
+      history.removeAll { !new.contains($0) }
+      if new.count == old.count + 1, let id = new.last { history.append(id) }
     }
     .onAppear { lib.load() }
     .onChange(of: phase) { _, state in if state == .active && !lib.busy { lib.load() } }

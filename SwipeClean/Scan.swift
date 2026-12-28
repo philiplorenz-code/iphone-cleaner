@@ -5,10 +5,13 @@ extension Library {
   func scan() async {
     guard analysis == nil else { return }
     let items = assets.filter { $0.mediaType == .image }
+    var shots = [Shot]()
+    defer { analysis = nil }
     var seen = [UInt64: String]()
     var matches = Set<String>()
     var soft = Set<String>()
     for (i, item) in items.enumerated() {
+      if Task.isCancelled { return }
       if i % 10 == 0 { analysis = "Analyse \(i) / \(items.count)" }
       guard let cg = await preview(item, width: 180, network: false)?.cgImage else { continue }
       var pixels = [UInt8](repeating: 0, count: 64 * 64)
@@ -33,6 +36,12 @@ extension Library {
           signature = (signature << 1) | (pixels[p] > pixels[p + 7] ? 1 : 0)
         }
       }
+      if let date = item.creationDate {
+        shots.append(
+          Shot(
+            id: item.localIdentifier, date: date, signature: signature,
+            sharpness: score, pixels: item.pixelWidth * item.pixelHeight))
+      }
       if score < 25000 { soft.insert(item.localIdentifier) }
       if let other = seen[signature] {
         matches.insert(other)
@@ -40,9 +49,9 @@ extension Library {
       }
       seen[signature] = item.localIdentifier
     }
-    similar = matches
+    groups = Shot.groups(shots)
+    similar = matches.union(groups.joined())
     blurry = soft
-    analysis = nil
     scanned = true
     rebuild()
   }

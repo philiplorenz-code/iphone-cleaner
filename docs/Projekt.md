@@ -14,7 +14,7 @@ Beim Archivieren wollte ich eine konkrete Frage beantworten. Bekomme ich von One
 
 Dafür berechnet die App auf dem iPhone eine SHA-256-Prüfsumme, lädt die Datei hoch und liest die Kopie wieder aus OneDrive. Erst wenn beide Prüfsummen übereinstimmen, gibt SwipeClean die Aufnahme für die Löschliste frei. Bei einem Live Photo muss das auch für den Videoteil klappen.
 
-Der Preis dafür ist ein zweiter Transfer. Deshalb läuft der Archiv-Upload über WLAN. Und die Prüfung hat eine Grenze. Sie bestätigt den Inhalt der Datei zu diesem Zeitpunkt. Ob ich die Aufnahme später mitsamt Alben und Bearbeitungen wiederherstellen kann, ist eine andere Frage. Live Photos holt die App derzeit als Standbild zurück.
+Der Preis dafür ist ein zweiter Transfer. Deshalb läuft der Archiv-Upload über WLAN. Und die Prüfung hat eine Grenze. Sie bestätigt den Inhalt der Datei zu diesem Zeitpunkt. Ob ich die Aufnahme später mitsamt Alben und Bearbeitungen wiederherstellen kann, ist eine andere Frage. Seit Version 1.2 kann SwipeClean die beiden Teile neu ausgelagerter, unbearbeiteter Live Photos beim Import wieder zusammenfügen. Ältere Archivdateien lassen sich einzeln importieren.
 
 ## Der Nebenjob für den Mac mini
 

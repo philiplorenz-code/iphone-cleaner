@@ -21,7 +21,7 @@ struct Dashboard: View {
               Text(lib.allowed ? "\(lib.assets.count) Aufnahmen" : "Fotos sortieren").font(
                 .largeTitle.bold())
               HStack {
-                Text("\(lib.pending.count) vorgemerkt")
+                Text("\(lib.ordinary.count) vorgemerkt")
                 Spacer()
                 Image(systemName: "arrow.right.circle.fill").font(.title)
               }
@@ -30,6 +30,23 @@ struct Dashboard: View {
                 colors: [.indigo, .blue], startPoint: .topLeading, endPoint: .bottomTrailing),
               in: RoundedRectangle(cornerRadius: 22))
           }.listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
+        }
+        Section("Aufräumen") {
+          NavigationLink {
+            MediaAccess { TimeTrip() }
+          } label: {
+            Label("Zeitreise · an diesem Tag", systemImage: "calendar.badge.clock").tint(.indigo)
+          }
+          NavigationLink {
+            MediaAccess { BestShots() }
+          } label: {
+            Label("Best Shot", systemImage: "trophy.fill").tint(.orange)
+          }
+          NavigationLink {
+            MediaAccess { Express() }
+          } label: {
+            Label("Speicher-Express", systemImage: "bolt.fill").tint(.teal)
+          }
         }
         Section("Fotos & Dateien") {
           Button {
@@ -79,6 +96,7 @@ struct Dashboard: View {
       }.navigationTitle("SwipeClean")
         .fullScreenCover(isPresented: $photos) {
           Home().onAppear {
+            lib.trip = nil
             lib.month = "Alle Monate"
             lib.filter = route
           }
@@ -163,7 +181,10 @@ struct Storage: View {
           value: space(rows.reduce(0) { $0 + (lib.sizes[$1.localIdentifier] ?? 0) }))
         LabeledContent(
           "Zur Löschung bereit",
-          value: space(lib.deletable.reduce(0) { $0 + (lib.sizes[$1.id] ?? 0) }))
+          value: space(
+            lib.deletable.filter { lib.byID[$0.id]?.mediaType == .video }.reduce(0) {
+              $0 + (lib.sizes[$1.id] ?? 0)
+            }))
         LabeledContent("Gelöschte Videos", value: space(Int64(removed)))
         Text(
           "Nur gemessene Originale. iCloud und „Zuletzt gelöscht“ beeinflussen den tatsächlich freien Speicher."
@@ -173,7 +194,7 @@ struct Storage: View {
         ]), let available = values.volumeAvailableCapacity {
           LabeledContent("Auf dem Gerät frei", value: space(Int64(available)))
         }
-        Button("Auswahl prüfen (\(lib.pending.count))") { review = true }
+        Button("Auswahl prüfen (\(lib.ordinary.count))") { review = true }
       }
       Section("\(count) von \(rows.count) geprüft") {
         ForEach(rows, id: \.localIdentifier) { item in
