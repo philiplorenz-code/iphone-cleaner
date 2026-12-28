@@ -22,7 +22,11 @@ struct Review: View {
         }
         Section("Privates OneDrive") {
           if drive.connected {
-            NavigationLink { Gallery() } label: { Label("OneDrive-Fotos ansehen", systemImage: "cloud.fill") }
+            NavigationLink {
+              Gallery()
+            } label: {
+              Label("OneDrive-Fotos ansehen", systemImage: "cloud.fill")
+            }
             Button("Alle vorgemerkten Dateien hochladen") {
               Task { await uploadAll() }
             }.disabled(!lib.pending.contains { $0.choice == .archive && !$0.verified })
@@ -194,6 +198,10 @@ struct Review: View {
         let parent = try await archive.folder(date: asset.creationDate)
         for (file, hash) in zip(files, hashes) {
           try await archive.upload(file, parent: parent, expected: hash)
+          if let bytes = try? file.resourceValues(forKeys: [.fileSizeKey]).fileSize {
+            UserDefaults.standard.set(
+              UserDefaults.standard.integer(forKey: "uploadedSize") + bytes, forKey: "uploadedSize")
+          }
         }
         if let i = lib.marks.firstIndex(where: { $0.id == mark.id }) {
           lib.marks[i].hashes = hashes.sorted()

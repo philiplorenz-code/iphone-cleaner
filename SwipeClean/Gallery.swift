@@ -1,4 +1,5 @@
 import ImageIO
+import Photos
 import SwiftUI
 
 private struct GalleryClient {
@@ -184,6 +185,32 @@ private struct Viewer: View {
   let photos: [ArchivePhoto]
   let client: GalleryClient
   @State var current: ArchivePhoto
+  @State private var restoring = false
+  @State private var confirm = false
+  @State private var message = ""
+  func restore(_ item: ArchivePhoto) async {
+    restoring = true
+    defer { restoring = false }
+    do {
+      guard await PHPhotoLibrary.requestAuthorization(for: .addOnly) == .authorized else {
+        throw DriveError("Bitte Hinzufügen in Fotos erlauben.")
+      }
+      let url = ArchiveIndex.root.appendingPathComponent("items").appendingPathComponent(item.id)
+        .appendingPathComponent("content")
+      let (file, response) = try await client.session.download(for: client.request(url))
+      defer { try? FileManager.default.removeItem(at: file) }
+      try client.check(response)
+      guard let src = CGImageSourceCreateWithURL(file as CFURL, nil), CGImageSourceGetCount(src) > 0
+      else { throw DriveError("Keine lesbare Bilddatei.") }
+      try await PHPhotoLibrary.shared().performChanges {
+        let opt = PHAssetResourceCreationOptions()
+        opt.uniformTypeIdentifier = CGImageSourceGetType(src) as String?
+        opt.originalFilename = (item.name as NSString).lastPathComponent
+        PHAssetCreationRequest.forAsset().addResource(with: .photo, fileURL: file, options: opt)
+      }
+      message = "In Fotos gespeichert."
+    } catch { message = error.localizedDescription }
+  }
   @Environment(\.dismiss) private var dismiss
   var body: some View {
     VStack {
@@ -198,10 +225,30 @@ private struct Viewer: View {
           RemotePhoto(photo: photo, client: client, full: true).tag(photo)
         }
       }.tabViewStyle(.page(indexDisplayMode: .never))
+      if restoring {
+        ProgressView()
+      } else {
+        Button("In Fotos sichern", systemImage: "square.and.arrow.down") { confirm = true }
+          .alert("Bild in Fotos speichern?", isPresented: $confirm) {
+            Button("Abbrechen", role: .cancel) {}
+            Button("Sichern") {
+              let item = current
+              Task { await restore(item) }
+            }
+          } message: {
+            Text("Es entsteht eine neue Kopie. Live Photos werden als Standbild gesichert.")
+          }
+      }
       Text(current.name).lineLimit(1).truncationMode(.middle).font(.caption).padding(.horizontal)
       Text("\((photos.firstIndex(of:current) ?? 0)+1) von \(photos.count)").font(
         .caption.monospacedDigit()
       ).foregroundStyle(.secondary)
+    }.alert(
+      "OneDrive", isPresented: Binding(get: { !message.isEmpty }, set: { if !$0 { message = "" } })
+    ) {
+      Button("OK") {}
+    } message: {
+      Text(message)
     }.padding(.vertical).background(Color.black.ignoresSafeArea()).preferredColorScheme(.dark).tint(
       .white)
   }

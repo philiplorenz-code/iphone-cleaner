@@ -44,6 +44,7 @@ extension PHAsset {
 }
 
 @MainActor final class Library: ObservableObject {
+  @Published var sizes = [String: Int64]()
   @Published var assets = [PHAsset]()
   @Published var deck = [PHAsset]()
   @Published var filter = Filter.all { didSet { rebuild() } }
@@ -142,6 +143,11 @@ extension PHAsset {
     do {
       try await PHPhotoLibrary.shared().performChanges { PHAssetChangeRequest.deleteAssets(fetch) }
       let ids = Set(selection.map(\.id))
+      let removed = ids.reduce(Int64(0)) { $0 + (sizes[$1] ?? 0) }
+      let prefs = UserDefaults.standard
+      prefs.set(prefs.integer(forKey: "removedTotal") + ids.count, forKey: "removedTotal")
+      prefs.set(
+        prefs.integer(forKey: "removedVideoBytes") + Int(removed), forKey: "removedVideoBytes")
       marks.removeAll { ids.contains($0.id) }
       load()
     } catch { self.error = error.localizedDescription }

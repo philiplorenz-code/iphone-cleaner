@@ -71,3 +71,48 @@ Ein Build ohne Gerätesignatur prüft die Kompilierung auch ohne persönliche Ko
 xcodebuild -project SwipeClean.xcodeproj -scheme SwipeClean \
   -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build
 ```
+
+## Version 1.1 · Dashboard
+
+Die Mediathek-Kachel öffnet den gewohnten Stapel. **Dienste & KI** befindet sich unten in der Übersicht. Alle Funktionen lassen sich unabhängig voneinander nutzen.
+
+### Fotos, Videos und Dokumente
+
+- **Screenshots** öffnet den gefilterten Stapel. Lokale Texterkennung schlägt Kategorien wie Ticket, Beleg und Bestellung vor. Der Scanner zeigt den erkannten Text.
+- **Dokumente & Paperless** untersucht lokal verfügbare Vorschauen anhand von Text und Dokumentumrissen. Bei Bedarf lässt sich eine einzelne Aufnahme aus dem Fotostapel öffnen. Das Ergebnis ist ein Vorschlag. Der PDF-Export verwendet eine Bildvorschau mit bis zu 3200 Pixeln und enthält auch eventuell sichtbare Ränder oder Hintergrundinhalte.
+- Für Paperless-ngx in **Dienste & KI** den HTTPS-Hostnamen und einen persönlichen Token eintragen. Der optionale Build-Wert `PAPERLESS_HOST` in der lokalen Konfiguration stellt nur den Hostnamen vorein. Nach Bestätigung sendet SwipeClean das PDF an `/api/documents/post_document/`. Eine Auftrags-ID bestätigt die Annahme. Kontrolliere die fertige Verarbeitung in Paperless. Die Aufnahme bleibt in Fotos erhalten.
+- **Große Videos & Speicher** sortiert messbare lokale Videodateien nach Größe. Nicht messbare Dateien bleiben sichtbar. Die Statistik summiert nur gemessene Werte ab Version 1.1. Die Größe entfernter Dateien entspricht wegen iCloud und „Zuletzt gelöscht“ nicht unbedingt dem gewonnenen Speicher.
+- **OneDrive-Archiv** → Vollbild → **In Fotos sichern** kopiert die Bilddatei zurück in die Mediathek. Vorhandene Kopien werden nicht dedupliziert. Ein Live Photo wird als Standbild zurückgeholt.
+
+### Kontakte
+
+Die Prüfung läuft lokal nach Freigabe. Gemeinsame E-Mail-Adressen oder normalisierte Telefonnummern sind Hinweise auf mögliche Dubletten. Der Vorschlag zur deutschen Ländervorwahl setzt deutsche Ortsnummern voraus. Prüfe jede Änderung, insbesondere bei ausländischen Nummern und gemeinsam genutzten Anschlüssen.
+
+Über die Detailansicht lassen sich ergänzende Daten aus einer zweiten Karte übernehmen oder aus einer eingefügten Signatur extrahieren. Eine aus der E-Mail-Domain abgeleitete Website ist unbestätigt. Beim Sichern wird die gewählte Karte aktualisiert. Der zweite Eintrag bleibt erhalten. Es gibt keine automatische Personenrecherche.
+
+### Mac für Notizen und Newsletter
+
+1. In Xcode das Ziel **SwipeCleanMac** für den eigenen Mac bauen und starten. Der Helfer benötigt macOS 14 oder neuer. Auf dem Mac müssen Apple Notizen und Apple Mail mit den gewünschten Konten eingerichtet sein.
+2. Beide Geräte im selben vertrauenswürdigen Netzwerk verwenden. Das Mac-Fenster offen lassen. Am iPhone in **Notizen** oder **Newsletter** auf **Mit Mac verbinden** tippen. Lokalen Netzwerkzugriff erlauben und den sechsstelligen Code auf beiden Geräten vergleichen. Nur eigene Verbindungsanfragen bestätigen.
+3. Am iPhone Daten laden und bei der ersten Anfrage die Automation am Mac erlauben. Die Sitzung nutzt Multipeer Connectivity mit erforderlicher Verschlüsselung. Über **Trennen** die Sitzung beenden. Zum erneuten Verbinden auf dem Mac **Bereitstellen** wählen.
+4. Notizen werden als Text übertragen und nach Alter, kurzen Texten, Links, identischen Texten und Stichwörtern gefiltert. Rechts wischen markiert als behalten. Links wischen fordert eine Löschung an. Der Mac prüft die gespeicherte ID und den Änderungszeitpunkt und verlangt eine weitere Bestätigung. Gesperrte oder geteilte Notizen werden übersprungen. Notizen mit Anhängen lassen sich im Helfer nicht löschen. Der manuelle Export über Dateien sichert nur den Text. Der Todoist-Link übergibt den Titel an die installierte Todoist-App.
+5. Die Newsletter-Ansicht gruppiert bis zu 500 Nachrichten aus dem kombinierten Apple-Mail-Posteingang nach Absender. Ausgewertet werden Listenkopfzeilen, Betreff und Absender. Fehlt bei erkannten Kandidaten ein Abmeldeheader, sucht der Mac nach eindeutigen HTML-Abmeldelinks. Übertragen werden Absender, letzter Betreff, Datum, Anzahl und Abmeldeziele. Öffnen eines Links kann bereits eine Abmeldung bewirken. Bei unbekannten Absendern keine Links öffnen. Es werden weder Nachrichten gelöscht noch automatisch Abmeldungen gesendet.
+
+### Optionale KI
+
+Die KI ist anfangs ausgeschaltet. Auf dem privaten Gerät eingegebene Schlüssel liegen im iOS-Schlüsselbund und gehören weder in Git noch in die Build-Konfiguration. Für gemeinsam verteilte Apps einen eigenen abgesicherten Backend-Dienst verwenden.
+
+- **Microsoft** nutzt [Microsoft-Decision-1.1](https://learn.microsoft.com/azure/foundry/foundry-models/how-to/use-foundry-models-microsoft-decision). Benötigt werden Foundry-Host, Deployment-Name und eigener Foundry-Schlüssel.
+- **OpenAI** nutzt [GPT-6 Luna über die Decisions API](https://developers.openai.com/api/docs/guides/decisions) mit eigenem OpenAI-Schlüssel.
+
+Bei einer einzelnen Notiz, einem Newsletter-Betreff oder einem OCR-Text lässt sich eine Einschätzung anfordern. Erst nach Bestätigung gehen Frage und maximal 1800 Zeichen an den gewählten Anbieter. Es erfolgt kein automatischer Anbieterwechsel. API-Nutzung kann Kosten verursachen.
+
+### Lokale Tests
+
+```sh
+node Tests/MacReaderTests.js
+xcrun swiftc SwipeClean/ArchiveIndex.swift Tests/ArchiveIndexTests.swift -o /tmp/SwipeClean-index-tests
+/tmp/SwipeClean-index-tests
+```
+
+Die Tests arbeiten mit synthetischen Daten. Für den Gerätetest zuerst eine entbehrliche, nicht geteilte Testnotiz und eine Testaufnahme verwenden.

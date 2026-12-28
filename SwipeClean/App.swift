@@ -3,12 +3,14 @@ import PhotosUI
 import SwiftUI
 
 @main struct SwipeCleanApp: App {
+  @StateObject private var link = Bridge()
   @StateObject private var drive = OneDrive()
   @StateObject private var library = Library()
   var body: some Scene {
     WindowGroup {
-      Home().environmentObject(library).environmentObject(drive).environment(
-        \.locale, Locale(identifier: "de_DE"))
+      Dashboard().environmentObject(link).environmentObject(library).environmentObject(drive)
+        .environment(
+          \.locale, Locale(identifier: "de_DE"))
     }
   }
 }
@@ -16,6 +18,7 @@ import SwiftUI
 struct Home: View {
   @EnvironmentObject var lib: Library
   @Environment(\.scenePhase) var phase
+  @Environment(\.dismiss) var dismiss
   @State private var review = false
   var body: some View {
     NavigationStack {
@@ -101,7 +104,10 @@ struct Home: View {
       .navigationTitle("SwipeClean").navigationBarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .topBarLeading) {
-          NavigationLink { Gallery() } label: {
+          Button("Fertig") { dismiss() }
+          NavigationLink {
+            Gallery()
+          } label: {
             Image(systemName: "cloud")
           }.accessibilityLabel("OneDrive-Fotos")
         }
@@ -134,6 +140,9 @@ struct Home: View {
 struct Card: View {
   @EnvironmentObject var lib: Library
   let asset: PHAsset
+  var standalone = false
+  @Environment(\.dismiss) var dismiss
+  @State private var category = ""
   @State private var offset = CGSize.zero
   @State private var image: UIImage?
   @State private var failed = false
@@ -188,11 +197,18 @@ struct Card: View {
           DragGesture(minimumDistance: 18).onChanged { value in
             if image != nil && !playing { offset = value.translation }
           }.onEnded { _ in
-            if let direction { lib.choose(direction, asset) }
+            if let direction { choose(direction) }
             withAnimation(.spring) { offset = .zero }
           })
       }
       HStack {
+        if asset.mediaType == .image {
+          NavigationLink {
+            Reader(item: asset)
+          } label: {
+            Label(category.isEmpty ? "Scanner" : category, systemImage: "text.viewfinder")
+          }
+        }
         if asset.isFavorite { Image(systemName: "heart.fill").foregroundStyle(.pink) }
         if let date = asset.creationDate {
           Text(date, format: .dateTime.day().month(.wide).year().hour().minute())
@@ -210,6 +226,11 @@ struct Card: View {
       failed = false
       image = await preview(asset, width: 1800)
       failed = image == nil
+      if asset.mediaSubtypes.contains(.photoScreenshot), let image,
+        let result = try? await Recognition.extract(image)
+      {
+        category = result.tag == "Text" ? "Text lesen" : result.tag
+      }
     }
     .onDisappear { player?.pause() }
     .alert(
@@ -221,9 +242,20 @@ struct Card: View {
       Text(lib.error ?? "")
     }
   }
+  func choose(_ choice: Choice) {
+    if standalone {
+      lib.undo(asset.localIdentifier)
+      lib.marks.append(
+        Mark(id: asset.localIdentifier, choice: choice, edited: asset.modificationDate))
+      lib.rebuild()
+      dismiss()
+    } else {
+      lib.choose(choice, asset)
+    }
+  }
   func action(_ choice: Choice, _ symbol: String) -> some View {
     Button {
-      lib.choose(choice, asset)
+      choose(choice)
     } label: {
       VStack {
         Image(systemName: symbol).font(.title2.bold()).frame(width: 60, height: 60).background(

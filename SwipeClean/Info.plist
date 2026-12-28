@@ -1,8 +1,30 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0"><dict>
-<key>OneDriveClientID</key><string>$(ONEDRIVE_CLIENT_ID)</string>
-<key>CFBundleURLTypes</key><array><dict>
-<key>CFBundleURLSchemes</key><array><string>msauth.$(PRODUCT_BUNDLE_IDENTIFIER)</string></array>
-</dict></array>
-</dict></plist>
+<plist version="1.0">
+<dict>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>msauth.$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+			</array>
+		</dict>
+	</array>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_swipe-clean._tcp</string>
+		<string>_swipe-clean._udp</string>
+	</array>
+	<key>NSContactsUsageDescription</key>
+	<string>Prüfe Kontakte auf Lücken und Duplikate und bestätige Änderungen.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Verbinde dein iPhone mit SwipeCleanMac für Notizen und Newsletter.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Speichere ausgewählte OneDrive-Fotos zurück in Fotos.</string>
+	<key>OneDriveClientID</key>
+	<string>$(ONEDRIVE_CLIENT_ID)</string>
+	<key>PaperlessDefault</key>
+	<string>$(PAPERLESS_HOST)</string>
+</dict>
+</plist>

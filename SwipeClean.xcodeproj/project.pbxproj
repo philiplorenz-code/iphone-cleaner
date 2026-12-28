@@ -8,42 +8,73 @@
 
 /* Begin PBXBuildFile section */
 		0169E93302E4614108B85D22 /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D62654F69A349423BB90721 /* App.swift */; };
+		0E899418BCEE94CFF7702FEF /* Companion.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD0DB14D1E60EF2C1973925A /* Companion.swift */; };
+		2A667FD7507BBD2558F01D46 /* People.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD7438FC22C477D700BCC289 /* People.swift */; };
 		2BAB3D3971D49A2C0C0ACFAD /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 2763B8EB7C371019AEF20BE9 /* Assets.xcassets */; };
 		514851BD33B243504F6A4B88 /* OneDrive.swift in Sources */ = {isa = PBXBuildFile; fileRef = D67887919FDC81D747522562 /* OneDrive.swift */; };
 		5290AE7049A7952992453ED2 /* ArchiveIndex.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F70F832D300E1BE7B5F9E3B /* ArchiveIndex.swift */; };
+		620BF46325B7278683DA0590 /* Dashboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89077CE7FF2D4E73DDB455D3 /* Dashboard.swift */; };
+		7E10A00955888F2F066135B7 /* Bridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FC286D9843A6C1BE7C2AFA5 /* Bridge.swift */; };
+		85C8F7298FD6C2E509B0CC7D /* Read.js in Resources */ = {isa = PBXBuildFile; fileRef = 4649E7E192EDC4DBF9CCD474 /* Read.js */; };
 		8783B0E58036552FB3995759 /* Library.swift in Sources */ = {isa = PBXBuildFile; fileRef = A31EDA02209476BF5DF59416 /* Library.swift */; };
 		90C437C38AE50BB478E81D5A /* Scan.swift in Sources */ = {isa = PBXBuildFile; fileRef = F01C0034FB175B8EDEBE325E /* Scan.swift */; };
 		A8ED92CF1AE84348A17F3533 /* Gallery.swift in Sources */ = {isa = PBXBuildFile; fileRef = E067C12B31A47C9B19255A7A /* Gallery.swift */; };
 		BE28E326A91C7F4692FD56FE /* Review.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69DD42AA9C9A6CB89D71EB0E /* Review.swift */; };
+		CA42016DF2306EB28ADB9F81 /* Bridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FC286D9843A6C1BE7C2AFA5 /* Bridge.swift */; };
+		CF7340D65C05DED4577DBDED /* Inbox.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9D94FF5B104F6E80AB3E4D2 /* Inbox.swift */; };
+		D845CD38DF43849ABE0AFA2B /* Services.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24D83E0D71F0042DDA21E175 /* Services.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		0DC0238AEA1AC55F9BEF9488 /* Config.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config.xcconfig; sourceTree = "<group>"; };
+		24D83E0D71F0042DDA21E175 /* Services.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Services.swift; sourceTree = "<group>"; };
 		2763B8EB7C371019AEF20BE9 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		2BD4F0ABAC8E138BE2B9692C /* SwipeClean.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = SwipeClean.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		4649E7E192EDC4DBF9CCD474 /* Read.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = Read.js; sourceTree = "<group>"; };
 		5F70F832D300E1BE7B5F9E3B /* ArchiveIndex.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArchiveIndex.swift; sourceTree = "<group>"; };
 		69DD42AA9C9A6CB89D71EB0E /* Review.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Review.swift; sourceTree = "<group>"; };
 		78BFCC6D0181172C2DC13458 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		7FC286D9843A6C1BE7C2AFA5 /* Bridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Bridge.swift; sourceTree = "<group>"; };
+		89077CE7FF2D4E73DDB455D3 /* Dashboard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Dashboard.swift; sourceTree = "<group>"; };
 		8D62654F69A349423BB90721 /* App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
+		92AEE1DBA784548C083FF8D7 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		A31EDA02209476BF5DF59416 /* Library.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Library.swift; sourceTree = "<group>"; };
+		AD7438FC22C477D700BCC289 /* People.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = People.swift; sourceTree = "<group>"; };
+		CA1D5DC84125F2C78DB6931A /* SwipeCleanMac.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SwipeCleanMac.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		D67887919FDC81D747522562 /* OneDrive.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OneDrive.swift; sourceTree = "<group>"; };
+		DD0DB14D1E60EF2C1973925A /* Companion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Companion.swift; sourceTree = "<group>"; };
 		E067C12B31A47C9B19255A7A /* Gallery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Gallery.swift; sourceTree = "<group>"; };
 		F01C0034FB175B8EDEBE325E /* Scan.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Scan.swift; sourceTree = "<group>"; };
+		F9D94FF5B104F6E80AB3E4D2 /* Inbox.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Inbox.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
+		1E26FEF0E3479FA67C669B8D /* Mac */ = {
+			isa = PBXGroup;
+			children = (
+				DD0DB14D1E60EF2C1973925A /* Companion.swift */,
+				92AEE1DBA784548C083FF8D7 /* Info.plist */,
+				4649E7E192EDC4DBF9CCD474 /* Read.js */,
+			);
+			path = Mac;
+			sourceTree = "<group>";
+		};
 		33C094C2F250DC816B226CB2 /* SwipeClean */ = {
 			isa = PBXGroup;
 			children = (
 				8D62654F69A349423BB90721 /* App.swift */,
 				5F70F832D300E1BE7B5F9E3B /* ArchiveIndex.swift */,
 				2763B8EB7C371019AEF20BE9 /* Assets.xcassets */,
+				89077CE7FF2D4E73DDB455D3 /* Dashboard.swift */,
 				E067C12B31A47C9B19255A7A /* Gallery.swift */,
+				F9D94FF5B104F6E80AB3E4D2 /* Inbox.swift */,
 				78BFCC6D0181172C2DC13458 /* Info.plist */,
 				A31EDA02209476BF5DF59416 /* Library.swift */,
 				D67887919FDC81D747522562 /* OneDrive.swift */,
+				AD7438FC22C477D700BCC289 /* People.swift */,
 				69DD42AA9C9A6CB89D71EB0E /* Review.swift */,
 				F01C0034FB175B8EDEBE325E /* Scan.swift */,
+				24D83E0D71F0042DDA21E175 /* Services.swift */,
 			);
 			path = SwipeClean;
 			sourceTree = "<group>";
@@ -61,14 +92,25 @@
 			isa = PBXGroup;
 			children = (
 				2BD4F0ABAC8E138BE2B9692C /* SwipeClean.app */,
+				CA1D5DC84125F2C78DB6931A /* SwipeCleanMac.app */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		9AA6B22A2581541E89F8C7F2 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				7FC286D9843A6C1BE7C2AFA5 /* Bridge.swift */,
+			);
+			path = Shared;
 			sourceTree = "<group>";
 		};
 		A51C07F7277E55C3D7A7F95E = {
 			isa = PBXGroup;
 			children = (
 				56235DCBF861B70B02072B27 /* iphone-cleaner */,
+				1E26FEF0E3479FA67C669B8D /* Mac */,
+				9AA6B22A2581541E89F8C7F2 /* Shared */,
 				33C094C2F250DC816B226CB2 /* SwipeClean */,
 				926AA0EA6DA60E9B0EE51546 /* Products */,
 			);
@@ -95,6 +137,24 @@
 			productReference = 2BD4F0ABAC8E138BE2B9692C /* SwipeClean.app */;
 			productType = "com.apple.product-type.application";
 		};
+		D2FC3C64E6DE13C95C6F0D69 /* SwipeCleanMac */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = EE7D506705F4663F9DE013BF /* Build configuration list for PBXNativeTarget "SwipeCleanMac" */;
+			buildPhases = (
+				4065D872F4B98D47BBF2CB79 /* Sources */,
+				7FCC2F6DBF561CEAAF08FB62 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = SwipeCleanMac;
+			packageProductDependencies = (
+			);
+			productName = SwipeCleanMac;
+			productReference = CA1D5DC84125F2C78DB6931A /* SwipeCleanMac.app */;
+			productType = "com.apple.product-type.application";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -106,6 +166,9 @@
 				TargetAttributes = {
 					5C167FCC27493A00A62992CD = {
 						ProvisioningStyle = Automatic;
+					};
+					D2FC3C64E6DE13C95C6F0D69 = {
+						ProvisioningStyle = Manual;
 					};
 				};
 			};
@@ -124,11 +187,20 @@
 			projectRoot = "";
 			targets = (
 				5C167FCC27493A00A62992CD /* SwipeClean */,
+				D2FC3C64E6DE13C95C6F0D69 /* SwipeCleanMac */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		7FCC2F6DBF561CEAAF08FB62 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				85C8F7298FD6C2E509B0CC7D /* Read.js in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		B50421586AEC99A6DE8E64A0 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -140,17 +212,31 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		4065D872F4B98D47BBF2CB79 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				CA42016DF2306EB28ADB9F81 /* Bridge.swift in Sources */,
+				0E899418BCEE94CFF7702FEF /* Companion.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		68D187DE48C44A6E548CD9B4 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 				0169E93302E4614108B85D22 /* App.swift in Sources */,
 				5290AE7049A7952992453ED2 /* ArchiveIndex.swift in Sources */,
+				7E10A00955888F2F066135B7 /* Bridge.swift in Sources */,
+				620BF46325B7278683DA0590 /* Dashboard.swift in Sources */,
 				A8ED92CF1AE84348A17F3533 /* Gallery.swift in Sources */,
+				CF7340D65C05DED4577DBDED /* Inbox.swift in Sources */,
 				8783B0E58036552FB3995759 /* Library.swift in Sources */,
 				514851BD33B243504F6A4B88 /* OneDrive.swift in Sources */,
+				2A667FD7507BBD2558F01D46 /* People.swift in Sources */,
 				BE28E326A91C7F4692FD56FE /* Review.swift in Sources */,
 				90C437C38AE50BB478E81D5A /* Scan.swift in Sources */,
+				D845CD38DF43849ABE0AFA2B /* Services.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -213,7 +299,6 @@
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
@@ -227,7 +312,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 5;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = SwipeClean/Info.plist;
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "SwipeClean zeigt deine Fotos und Videos zum Sortieren an. Gelöscht wird erst nach deiner Bestätigung.";
@@ -238,12 +323,33 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Debug;
+		};
+		AA5DD0E50F4D5CB113E676AD /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_APP_SANDBOX = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Mac/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				PRODUCT_BUNDLE_IDENTIFIER = local.swipeclean.companion;
+				SDKROOT = macosx;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
 		};
 		BF0E94BB8C24D835FD1737C5 /* Release */ = {
 			isa = XCBuildConfiguration;
@@ -252,7 +358,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 5;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = SwipeClean/Info.plist;
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "SwipeClean zeigt deine Fotos und Videos zum Sortieren an. Gelöscht wird erst nach deiner Bestätigung.";
@@ -263,12 +369,33 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Release;
+		};
+		C24E71F8CF21420874E057E7 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_APP_SANDBOX = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Mac/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				PRODUCT_BUNDLE_IDENTIFIER = local.swipeclean.companion;
+				SDKROOT = macosx;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
 		};
 		F4706C2BE44E118DC3DB0D70 /* Release */ = {
 			isa = XCBuildConfiguration;
@@ -319,7 +446,6 @@
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = iphoneos;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
 				SWIFT_VERSION = 5.0;
@@ -343,6 +469,15 @@
 			buildConfigurations = (
 				6E5EBB87AFBE6C5B53BBDD84 /* Debug */,
 				BF0E94BB8C24D835FD1737C5 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		EE7D506705F4663F9DE013BF /* Build configuration list for PBXNativeTarget "SwipeCleanMac" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C24E71F8CF21420874E057E7 /* Debug */,
+				AA5DD0E50F4D5CB113E676AD /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
