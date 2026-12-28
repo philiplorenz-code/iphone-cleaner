@@ -143,6 +143,7 @@ struct ServiceSettings: View {
     Bundle.main.object(forInfoDictionaryKey: "PaperlessDefault") as? String ?? ""
   var body: some View {
     Form {
+      NavigationLink("Aufräumregeln & Lernen") { CleanupSettings() }
       Section("KI für einzelne Prüfungen") {
         Picker("Anbieter", selection: $provider) {
           Text("Aus").tag("Aus")

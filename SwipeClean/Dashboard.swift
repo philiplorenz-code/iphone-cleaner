@@ -36,6 +36,16 @@ struct Dashboard: View {
         }
         Section("Aufräumen") {
           NavigationLink {
+            MediaAccess { CleanupInbox() }
+          } label: {
+            Label("Vorschlags-Inbox", systemImage: "tray.full.fill")
+          }.badge(lib.inboxMarks.count)
+          NavigationLink {
+            MediaAccess { Weekly() }
+          } label: {
+            Label("Digitaler Frühjahrsputz", systemImage: "calendar.badge.checkmark")
+          }
+          NavigationLink {
             MediaAccess { TimeTrip() }
           } label: {
             Label("Zeitreise · an diesem Tag", systemImage: "calendar.badge.clock").tint(.indigo)
@@ -69,6 +79,11 @@ struct Dashboard: View {
             Label("Große Videos & Speicher", systemImage: "chart.bar.fill")
           }
           NavigationLink {
+            ArchiveHealth()
+          } label: {
+            Label("Archiv & Sicherheit", systemImage: "checkmark.shield.fill")
+          }
+          NavigationLink {
             Gallery()
           } label: {
             Label("OneDrive-Archiv", systemImage: "cloud.fill")
@@ -94,9 +109,16 @@ struct Dashboard: View {
         NavigationLink {
           ServiceSettings()
         } label: {
-          Label("Dienste & KI", systemImage: "slider.horizontal.3")
+          Label("Einstellungen & Dienste", systemImage: "slider.horizontal.3")
         }
       }.navigationTitle("SwipeClean")
+        .toolbar {
+          NavigationLink {
+            CleanupSettings()
+          } label: {
+            Image(systemName: "gearshape").accessibilityLabel("Regeln & Lernen")
+          }
+        }
         .fullScreenCover(isPresented: $photos) {
           Home().onAppear {
             lib.trip = nil

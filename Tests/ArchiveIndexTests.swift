@@ -62,6 +62,19 @@ struct ArchiveIndexTests {
         fatalError("Invalid next link accepted")
       } catch URLError.badURL {}
     }
-    print("Archive index tests passed")
+    var inventory = Inventory()
+    let known = ["a": ArchiveReceipt(tag: "1", name: "example", hash: hash, localID: nil)]
+    precondition(inventory.issues(known).count == 1)
+    func entry(_ id: String, _ name: String, _ tag: String) throws -> ArchiveIndex.Entry {
+      try JSONDecoder().decode(
+        ArchiveIndex.Entry.self,
+        from: JSONSerialization.data(withJSONObject: ["id": id, "name": name, "eTag": tag]))
+    }
+    inventory.add(try entry("a", name("live"), "2"), folder: "parent")
+    precondition(inventory.issues(known).count == 2)
+    inventory.add(try entry("m", name("motion"), "1"), folder: "parent")
+    precondition(inventory.issues(known).count == 1)
+    precondition(inventory.issues([:]).isEmpty)
+    print("Archive index, missing files, version changes and Live Photo tests passed")
   }
 }

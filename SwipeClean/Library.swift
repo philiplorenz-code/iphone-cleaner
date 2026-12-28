@@ -36,6 +36,8 @@ struct Mark: Codable {
   var verified = false
   var express: Bool?
   var copies: [CloudCopy]?
+  var inbox: Bool?
+  var training: String?
 }
 extension PHAsset {
   var live: Bool { mediaSubtypes.contains(.photoLive) }
@@ -46,6 +48,14 @@ extension PHAsset {
 }
 
 @MainActor final class Library: NSObject, ObservableObject, PHPhotoLibraryChangeObserver {
+  @Published var focus: SuggestionDeck? { didSet { rebuild() } }
+  private var albumIDs = Set<String>()
+  @Published var messengerIDs = Set<String>()
+  var historyModel =
+    (try? JSONDecoder().decode(
+      PreferencesModel.self, from: UserDefaults.standard.data(forKey: "pastChoices") ?? Data()))
+    ?? PreferencesModel()
+  @Published var model = PreferencesModel()
   @Published var sizes = [String: Int64]()
   @Published var assets = [PHAsset]()
   @Published var deck = [PHAsset]()
@@ -57,7 +67,10 @@ extension PHAsset {
     (try? JSONDecoder().decode(
       [Mark].self, from: UserDefaults.standard.data(forKey: "marks") ?? Data())) ?? []
   {
-    didSet { UserDefaults.standard.set(try? JSONEncoder().encode(marks), forKey: "marks") }
+    didSet {
+      UserDefaults.standard.set(try? JSONEncoder().encode(marks), forKey: "marks")
+      refreshModel()
+    }
   }
   @Published var error: String?
   @Published var busy = false {
@@ -73,7 +86,7 @@ extension PHAsset {
   var byID = [String: PHAsset]()
   var allowed: Bool { access == .authorized || access == .limited }
   var pending: [Mark] { marks.filter { $0.choice != .keep && byID[$0.id] != nil } }
-  var ordinary: [Mark] { pending.filter { $0.express != true } }
+  var ordinary: [Mark] { pending.filter { $0.express != true && $0.inbox != true } }
   var deletable: [Mark] { pending.filter { $0.choice == .trash || $0.verified } }
   private(set) var cache: AnalysisCache?
   @Published var revision = 0
@@ -88,7 +101,9 @@ extension PHAsset {
   private var needsReload = false
   private var days = [Int: [PHAsset]]()
   func memories(on date: Date) -> [PHAsset] {
-    (days[Trip.key(date)] ?? []).filter { Trip.includes($0.creationDate, on: date) }
+    (days[Trip.key(date)] ?? []).filter {
+      !$0.isFavorite && Trip.includes($0.creationDate, on: date)
+    }
   }
 
   nonisolated func photoLibraryDidChange(_ change: PHChange) {
@@ -114,6 +129,7 @@ extension PHAsset {
       monthIndex = [:]
       days = [:]
       months = []
+      albumIDs = []
       if permission == .denied || permission == .restricted {
         if cache == nil { cache = AnalysisCache() }
         resetAnalysis()
@@ -144,6 +160,10 @@ extension PHAsset {
       days = snapshot.days
       imageCount = snapshot.imageCount
       screenshotCount = snapshot.screenshotCount
+      albumIDs = snapshot.messengerIDs
+      messengerIDs = albumIDs.union(
+        cache?.rows.compactMap { $0.value.messenger == true ? $0.key : nil } ?? [])
+      refreshModel()
       revision += 1
       if !months.contains(month) { month = "Alle Monate" }
       restoreGroups()
@@ -160,6 +180,7 @@ extension PHAsset {
   }
 
   func resetAnalysis() {
+    messengerIDs = albumIDs
     cache?.reconcile([:])
     revision += 1
     sizes = [:]
@@ -169,7 +190,7 @@ extension PHAsset {
   func rebuild() {
     let done = Set(marks.map(\.id))
     let items =
-      trip.map { memories(on: $0) }
+      focus.map { $0.ids.compactMap { byID[$0] } } ?? trip.map { memories(on: $0) }
       ?? assets.filter { item in
         if month != "Alle Monate" && month != monthIndex[item.localIdentifier] { return false }
         switch filter {
@@ -182,12 +203,14 @@ extension PHAsset {
         case .blurry: return blurry.contains(item.localIdentifier)
         }
       }
-    total = items.count
-    deck = items.reversed().filter { !done.contains($0.localIdentifier) }
+    let eligible = items.filter { !$0.isFavorite }
+    total = eligible.count
+    deck = eligible.reversed().filter { !done.contains($0.localIdentifier) }
   }
   func choose(_ choice: Choice, _ asset: PHAsset) {
     guard deck.last?.localIdentifier == asset.localIdentifier, !busy else { return }
-    marks.append(Mark(id: asset.localIdentifier, choice: choice, edited: asset.modificationDate))
+    guard !asset.isFavorite else { return }
+    marks.append(manualMark(asset, choice, inbox: focus != nil))
     deck.removeLast()
     if let trip, deck.isEmpty {
       var dates = UserDefaults.standard.array(forKey: "trips") as? [Date] ?? []
@@ -209,7 +232,8 @@ extension PHAsset {
     let valid = Dictionary(uniqueKeysWithValues: deletable.map { ($0.id, $0) })
     for i in 0..<fetch.count {
       let item = fetch.object(at: i)
-      guard let mark = valid[item.localIdentifier], mark.edited == item.modificationDate,
+      guard !item.isFavorite, let mark = valid[item.localIdentifier],
+        mark.edited == item.modificationDate,
         mark.express != true || (!item.isFavorite && item.restorableOriginal),
         item.canPerform(.delete)
       else {
@@ -233,6 +257,7 @@ extension PHAsset {
       prefs.set(prefs.integer(forKey: "removedTotal") + ids.count, forKey: "removedTotal")
       prefs.set(
         prefs.integer(forKey: "removedVideoBytes") + Int(removed), forKey: "removedVideoBytes")
+      commitLearning(selection)
       marks.removeAll { ids.contains($0.id) }
       load(force: true)
     } catch { self.error = error.localizedDescription }
@@ -267,6 +292,7 @@ extension PHAsset {
 private struct LibrarySnapshot {
   let fetch: PHFetchResult<PHAsset>
   let cache: AnalysisCache?
+  var messengerIDs = Set<String>()
   var imageCount = 0
   var screenshotCount = 0
   var list = [PHAsset]()
@@ -282,6 +308,14 @@ private struct LibrarySnapshot {
     options.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: false)]
     options.predicate = NSPredicate(format: "mediaType == 1 OR mediaType == 2")
     fetch = PHAsset.fetchAssets(with: options)
+    let albums = PHAssetCollection.fetchAssetCollections(with: .album, subtype: .any, options: nil)
+    for i in 0..<albums.count {
+      let album = albums.object(at: i)
+      if album.localizedTitle?.lowercased().contains("whatsapp") == true {
+        let media = PHAsset.fetchAssets(in: album, options: nil)
+        for j in 0..<media.count { messengerIDs.insert(media.object(at: j).localIdentifier) }
+      }
+    }
     let calendar = Calendar.current
     var names = [DateComponents: String]()
     for index in 0..<fetch.count {

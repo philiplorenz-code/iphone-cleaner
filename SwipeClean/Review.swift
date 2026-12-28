@@ -8,8 +8,14 @@ struct Review: View {
   @EnvironmentObject var lib: Library
   @Environment(\.dismiss) var dismiss
   var expressOnly = false
-  private var pending: [Mark] { lib.pending.filter { ($0.express == true) == expressOnly } }
-  private var deletable: [Mark] { pending.filter { $0.choice == .trash || $0.verified } }
+  var inboxOnly = false
+  private var pending: [Mark] {
+    if inboxOnly { return lib.inboxMarks }
+    return expressOnly ? lib.pending.filter { $0.express == true } : lib.ordinary
+  }
+  private var deletable: [Mark] {
+    pending.filter { lib.byID[$0.id]?.isFavorite == false && ($0.choice == .trash || $0.verified) }
+  }
   @State private var export: Export?
   @State private var verifying: Mark?
   @State private var confirm = false
@@ -38,7 +44,7 @@ struct Review: View {
             Button("Mit Microsoft anmelden") { Task { await drive.login() } }
           }
           Text(
-            "Nur über WLAN. SwipeClean lädt die Dateien in den App-Ordner nach Jahr und Monat und liest sie zur Kontrolle zurück. Lass die App dabei geöffnet."
+            "Deine Regeln für WLAN und Strom gelten. SwipeClean lädt die Dateien in den App-Ordner nach Jahr und Monat und liest sie zur Kontrolle zurück. Lass die App dabei geöffnet."
           ).font(.footnote).foregroundStyle(.secondary)
           if let notice = drive.notice { Text(notice).font(.footnote).foregroundStyle(.orange) }
         }
@@ -58,7 +64,13 @@ struct Review: View {
                   mark.choice == .trash ? "Löschen" : mark.verified ? "Kopie geprüft" : "OneDrive"
                 ).bold()
                 Text(asset.month).font(.caption)
-                if mark.choice == .archive && !mark.verified && mark.express != true {
+                if asset.isFavorite {
+                  Label("Favorit geschützt · Zurück wählen", systemImage: "heart.fill").font(
+                    .caption)
+                }
+                if !asset.isFavorite && mark.choice == .archive && !mark.verified
+                  && mark.express != true
+                {
                   Button("Exportieren") { prepare(mark, asset) }
                   if mark.hashes != nil {
                     Button("Kopie prüfen") {
@@ -90,7 +102,7 @@ struct Review: View {
               .regularMaterial, in: RoundedRectangle(cornerRadius: 16))
         }
       }
-      .navigationTitle(expressOnly ? "Express-Auswahl" : "Auswahl")
+      .navigationTitle(expressOnly ? "Express-Auswahl" : inboxOnly ? "Inbox-Auswahl" : "Auswahl")
       .toolbar { Button("Fertig") { dismiss() }.disabled(lib.busy) }
       .interactiveDismissDisabled(lib.busy)
       .confirmationDialog(
@@ -144,12 +156,12 @@ struct Review: View {
   }
   @MainActor func removeChecked() async {
     guard !lib.busy else { return }
-    if expressOnly {
+    if selection.contains(where: { $0.copies != nil || $0.express == true }) {
       lib.busy = true
       drive.progress = "OneDrive-Kopien prüfen …"
       do {
         let archive = DriveArchive(token: try await drive.authorize())
-        for mark in selection {
+        for mark in selection where mark.copies != nil || mark.express == true {
           guard let copies = mark.copies, !copies.isEmpty, copies.count == mark.hashes?.count else {
             throw DriveError("OneDrive-Nachweis fehlt.")
           }
@@ -215,9 +227,15 @@ struct Review: View {
       drive.progress = ""
     }
     let queue = pending.filter { $0.choice == .archive && !$0.verified }
+    let gate = TransferGate()
+    defer { gate.close() }
     do {
+      try await gate.start()
       for (index, mark) in queue.enumerated() {
-        guard let asset = lib.byID[mark.id], asset.modificationDate == mark.edited else {
+        try gate.check()
+        guard let asset = lib.byID[mark.id], !asset.isFavorite,
+          asset.modificationDate == mark.edited
+        else {
           throw DriveError("Auswahl wurde geändert. Bitte neu auswählen.")
         }
         guard mark.express != true || (!asset.isFavorite && asset.restorableOriginal) else {
@@ -229,8 +247,11 @@ struct Review: View {
         defer { try? FileManager.default.removeItem(at: folder) }
         let resources = PHAssetResource.assetResources(for: asset)
         let (files, hashes) = try await originals(asset, folder: folder, resources: resources)
-        let archive = DriveArchive(token: try await drive.authorize())
-        let parent = try await archive.folder(date: asset.creationDate)
+        try gate.check()
+        let archive = DriveArchive(
+          transport: gate.session, gate: gate, token: try await drive.authorize())
+        let root = try await archive.rootID()
+        let parent = try await archive.folder(date: asset.creationDate, base: root)
         let simple = asset.restorableOriginal
         var copies = [CloudCopy]()
         for (n, hash) in hashes.enumerated() {
@@ -249,6 +270,7 @@ struct Review: View {
             file = renamed
           }
           let fileSize = try? file.resourceValues(forKeys: [.fileSizeKey]).fileSize
+          try gate.check()
           let copy = try await archive.uploadTemporaryExport(file, parent: parent, expected: hash)
           copies.append(copy)
           if let bytes = fileSize {
@@ -256,13 +278,17 @@ struct Review: View {
               UserDefaults.standard.integer(forKey: "uploadedSize") + bytes, forKey: "uploadedSize")
           }
         }
+        try gate.check()
+        try ArchiveLedger.record(
+          root: root, assetID: mark.id, copies: copies, hashes: hashes,
+          names: resources.map(\.originalFilename))
         if let i = lib.marks.firstIndex(where: { $0.id == mark.id }) {
           lib.marks[i].copies = copies
           lib.marks[i].hashes = hashes.sorted()
           lib.marks[i].verified = true
         }
       }
-    } catch { lib.error = error.localizedDescription }
+    } catch { lib.error = gate.stopped ? TransferGate.notice : error.localizedDescription }
   }
 }
 func digest(_ url: URL) throws -> String {

@@ -157,9 +157,11 @@ struct CloudCopy: Codable {
 }
 
 struct DriveArchive {
+  var transport: URLSession = .shared
+  var gate: TransferGate? = nil
   func check(_ copy: CloudCopy) async throws {
     let json = try result(
-      await URLSession.shared.data(for: request("items/" + copy.id + "?$select=id,eTag,deleted")))
+      await transport.data(for: request("items/" + copy.id + "?$select=id,eTag,deleted")))
     guard json["deleted"] == nil, json["eTag"] as? String == copy.tag else {
       throw DriveError("Eine OneDrive-Datei hat sich geändert. Die Originale bleiben erhalten.")
     }
@@ -169,7 +171,7 @@ struct DriveArchive {
   private func request(_ path: String) throws -> URLRequest {
     guard let url = URL(string: root + path) else { throw DriveError("OneDrive-Pfad ungültig.") }
     var r = URLRequest(url: url)
-    r.allowsCellularAccess = false
+    r.allowsCellularAccess = !(UserDefaults.standard.object(forKey: "wifiOnly") as? Bool ?? true)
     r.cachePolicy = .reloadIgnoringLocalCacheData
     r.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
     return r
@@ -189,8 +191,11 @@ struct DriveArchive {
     else { throw DriveError("Datei-ID fehlt.") }
     return escaped
   }
-  func folder(date: Date?) async throws -> String {
-    var parent = try id(result(await URLSession.shared.data(for: request("special/approot"))))
+  func rootID() async throws -> String {
+    try id(result(await transport.data(for: request("special/approot"))))
+  }
+  func folder(date: Date?, base: String) async throws -> String {
+    var parent = base
     let parts =
       date.map { d in
         let cal = Calendar(identifier: .gregorian)
@@ -202,7 +207,7 @@ struct DriveArchive {
     for name in parts {
       let path = "items/" + parent
       let query = try request(path + ":/" + name)
-      var pair = try await URLSession.shared.data(for: query)
+      var pair = try await transport.data(for: query)
       if (pair.1 as? HTTPURLResponse)?.statusCode == 404 {
         var create = try request(path + "/children")
         create.httpMethod = "POST"
@@ -211,9 +216,9 @@ struct DriveArchive {
           withJSONObject: [
             "name": name, "folder": [:], "@microsoft.graph.conflictBehavior": "fail",
           ] as [String: Any])
-        pair = try await URLSession.shared.data(for: create)
+        pair = try await transport.data(for: create)
         if (pair.1 as? HTTPURLResponse)?.statusCode == 409 {
-          pair = try await URLSession.shared.data(for: query)
+          pair = try await transport.data(for: query)
         }
       }
       let json = try result(pair)
@@ -231,13 +236,14 @@ struct DriveArchive {
     guard let name = clean.addingPercentEncoding(withAllowedCharacters: .alphanumerics) else {
       throw DriveError("Ungültiger Dateiname.")
     }
+    try await gate?.check()
     var create = try request("items/" + parent + ":/" + name + ":/createUploadSession")
     create.httpMethod = "POST"
     create.setValue("application/json", forHTTPHeaderField: "Content-Type")
     create.httpBody = try JSONSerialization.data(withJSONObject: [
       "item": ["@microsoft.graph.conflictBehavior": "fail"]
     ])
-    let session = try result(await URLSession.shared.data(for: create))
+    let session = try result(await transport.data(for: create))
     guard let raw = session["uploadUrl"] as? String, let url = URL(string: raw),
       url.scheme == "https"
     else { throw DriveError("Kein sicheres Uploadziel.") }
@@ -250,12 +256,13 @@ struct DriveArchive {
     var tag: String?
     while let chunk = try handle.read(upToCount: 10 * 1024 * 1024), !chunk.isEmpty {
       try Task.checkCancellation()
+      try await gate?.check()
       var put = URLRequest(url: url)
       put.httpMethod = "PUT"
-      put.allowsCellularAccess = false
+      put.allowsCellularAccess = transport.configuration.allowsCellularAccess
       let next = offset + UInt64(chunk.count)
       put.setValue("bytes \(offset)-\(next-1)/\(length)", forHTTPHeaderField: "Content-Range")
-      let pair = try await URLSession.shared.upload(for: put, from: chunk)
+      let pair = try await transport.upload(for: put, from: chunk)
       let json = try result(pair)
       if next == length {
         item = try id(json)
@@ -269,7 +276,8 @@ struct DriveArchive {
     guard let item, let tag, offset == length else { throw DriveError("Upload unvollständig.") }
     try handle.close()
     try FileManager.default.removeItem(at: file)
-    let (copy, response) = try await URLSession.shared.download(
+    try await gate?.check()
+    let (copy, response) = try await transport.download(
       for: request("items/" + item + "/content"))
     defer { try? FileManager.default.removeItem(at: copy) }
     let actual = try await Task.detached { try digest(copy) }.value

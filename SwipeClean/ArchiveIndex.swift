@@ -51,6 +51,7 @@ struct ArchiveIndex {
     struct File: Decodable { let mimeType: String? }
     let id: String
     let name: String
+    let eTag: String?
     let folder: Folder?
     let file: File?
     var isVideo: Bool {
@@ -79,15 +80,19 @@ struct ArchiveIndex {
     else { throw URLError(.badURL) }
   }
   let read: (URL) async throws -> Data
-  func load(onAlbum: ([ArchivePhoto]) async -> Void) async throws {
+  func load(inspect: ((Entry, String) -> Void)? = nil, onAlbum: ([ArchivePhoto]) async -> Void)
+    async throws
+  {
     let decoder = JSONDecoder()
     let base = try decoder.decode(
       Entry.self, from: await read(Self.root.appendingPathComponent("special/approot")))
+    inspect?(base, "")
     var pending = [(base, "")]
     var seen = Set([base.id])
     while let (folder, path) = pending.popLast() {
       var pageURL = URL(
-        string: "items/\(folder.pathID)/children?$select=id,name,folder,file", relativeTo: Self.root
+        string: "items/\(folder.pathID)/children?$select=id,name,folder,file,eTag",
+        relativeTo: Self.root
       )?.absoluteURL
       var urls = Set<URL>()
       var children = [Entry]()
@@ -102,6 +107,7 @@ struct ArchiveIndex {
           if entry.folder != nil {
             children.append(entry)
           } else {
+            inspect?(entry, folder.pathID)
             let part = ArchivePart(entry.name)
             if let part, part.kind == "motion" {
               motions[part.group, default: []].append((entry.id, part))
@@ -132,5 +138,46 @@ struct ArchiveIndex {
         pending.append((child, path.isEmpty ? child.name : path + " / " + child.name))
       }
     }
+  }
+}
+
+struct ArchiveReceipt: Codable {
+  let tag: String?
+  let name: String
+  let hash: String?
+  let localID: String?
+}
+
+struct Inventory {
+  var root = ""
+  var files = [String: ArchiveIndex.Entry]()
+  var pairs = [String: [String]]()
+  mutating func add(_ entry: ArchiveIndex.Entry, folder: String) {
+    if folder.isEmpty {
+      root = entry.pathID
+      return
+    }
+    files[entry.pathID] = entry
+    guard let part = ArchivePart(entry.name), ["motion", "live"].contains(part.kind) else { return }
+    let key = folder + "/" + part.group + "/" + String(part.date?.timeIntervalSince1970 ?? 0)
+    pairs[key, default: []].append(part.kind)
+  }
+  func issues(_ known: [String: ArchiveReceipt]) -> [String] {
+    var warnings = [String]()
+    for (id, receipt) in known {
+      guard let current = files[id] else {
+        warnings.append("Fehlt · " + receipt.name)
+        continue
+      }
+      if let tag = receipt.tag, current.eTag != tag {
+        warnings.append("Version geändert · " + receipt.name)
+      }
+    }
+    for (key, parts) in pairs where parts.sorted() != ["live", "motion"] {
+      warnings.append(
+        "Live Photo unvollständig oder mehrdeutig · "
+          + String(key.split(separator: "/")[1].prefix(8)))
+    }
+    return warnings.sorted()
   }
 }

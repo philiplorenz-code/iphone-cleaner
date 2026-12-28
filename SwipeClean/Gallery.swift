@@ -2,7 +2,7 @@ import ImageIO
 import Photos
 import SwiftUI
 
-private struct GalleryClient {
+struct GalleryClient {
   let drive: OneDrive
   let session: URLSession
 
@@ -10,6 +10,7 @@ private struct GalleryClient {
     try ArchiveIndex.validate(url)
     var request = URLRequest(url: url)
     request.allowsCellularAccess = false
+    request.cachePolicy = .reloadIgnoringLocalCacheData
     request.setValue("Bearer " + (try await drive.authorize()), forHTTPHeaderField: "Authorization")
     return request
   }
@@ -33,10 +34,23 @@ private struct GalleryClient {
   }
 
   func image(_ photo: ArchivePhoto, full: Bool) async throws -> UIImage {
-    let path = full && !photo.video ? "content" : "thumbnails/0/large/content"
+    let gate = full && !photo.video ? await TransferGate() : nil
+    defer { if let gate { Task { @MainActor in gate.close() } } }
+    var original = false
+    if let gate {
+      do {
+        try await gate.start()
+        original = true
+      } catch { try Task.checkCancellation() }
+    }
+    let path = original ? "content" : "thumbnails/0/large/content"
     let url = ArchiveIndex.root.appendingPathComponent("items").appendingPathComponent(photo.id)
       .appendingPathComponent(path)
-    let (file, response) = try await session.download(for: request(url))
+    let transport: URLSession
+    if original, let gate { transport = gate.session } else { transport = session }
+    let imageRequest = try await request(url)
+    if original { try await gate?.check() }
+    let (file, response) = try await transport.download(for: imageRequest)
     defer { try? FileManager.default.removeItem(at: file) }
     try check(response)
     try Task.checkCancellation()
@@ -196,10 +210,16 @@ private struct Viewer: View {
   @State private var restoring = false
   @State private var confirm = false
   @State private var message = ""
-  func download(_ id: String, name: String, hash: String?, to folder: URL) async throws -> URL {
+  func download(_ id: String, name: String, hash: String?, to folder: URL, gate: TransferGate)
+    async throws -> URL
+  {
     let url = ArchiveIndex.root.appendingPathComponent("items").appendingPathComponent(id)
       .appendingPathComponent("content")
-    let (temp, response) = try await client.session.download(for: client.request(url))
+    try gate.check()
+    var request = try await client.request(url)
+    request.allowsCellularAccess = gate.session.configuration.allowsCellularAccess
+    try gate.check()
+    let (temp, response) = try await gate.session.download(for: request)
     defer { try? FileManager.default.removeItem(at: temp) }
     try client.check(response)
     if let hash {
@@ -214,22 +234,27 @@ private struct Viewer: View {
     return dest
   }
   func restore(_ item: ArchivePhoto) async {
+    let gate = TransferGate()
+    defer { gate.close() }
     restoring = true
     defer { restoring = false }
     let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
     defer { try? FileManager.default.removeItem(at: folder) }
     do {
+      try await gate.start()
       guard await PHPhotoLibrary.requestAuthorization(for: .addOnly) == .authorized else {
         throw DriveError("Bitte Hinzufügen in Fotos erlauben.")
       }
       try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-      let file = try await download(item.id, name: item.name, hash: item.part?.hash, to: folder)
+      let file = try await download(
+        item.id, name: item.name, hash: item.part?.hash, to: folder, gate: gate)
       var motion: URL?
       if item.part?.kind == "live" {
         guard let id = item.motionID, let part = item.motion else {
           throw DriveError("Der Videoteil des Live Photos fehlt oder ist nicht eindeutig.")
         }
-        motion = try await download(id, name: part.filename, hash: part.hash, to: folder)
+        motion = try await download(
+          id, name: part.filename, hash: part.hash, to: folder, gate: gate)
       }
       let paired = motion
       try await PHPhotoLibrary.shared().performChanges {
@@ -245,7 +270,7 @@ private struct Viewer: View {
         }
       }
       message = "In Fotos gespeichert. Die OneDrive-Kopie bleibt erhalten."
-    } catch { message = error.localizedDescription }
+    } catch { message = gate.stopped ? TransferGate.notice : error.localizedDescription }
   }
   @Environment(\.dismiss) private var dismiss
   var body: some View {

@@ -6,8 +6,9 @@ struct BestShots: View {
   @State private var review = false
   var body: some View {
     let used = Set(lib.marks.map(\.id))
-    let batches = lib.groups.map { $0.filter { !used.contains($0) && lib.byID[$0] != nil } }.filter
-    { $0.count > 1 }
+    let batches = lib.groups.map {
+      $0.filter { !used.contains($0) && lib.byID[$0]?.isFavorite == false }
+    }.filter { $0.count > 1 }
     List {
       Section {
         Button(lib.analysis ?? "Lokale Fotos vergleichen", systemImage: "sparkles") {

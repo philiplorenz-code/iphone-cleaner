@@ -11,6 +11,7 @@ import SwiftUI
     WindowGroup {
       Dashboard().environmentObject(link).environmentObject(library).environmentObject(drive)
         .task { library.load() }
+        .onChange(of: link.mail) { _, rows in MailHistory.observed(rows) }
         .onChange(of: lifecycle) { _, state in
           if state == .active { library.load() } else { library.cache?.flush() }
         }
@@ -30,7 +31,9 @@ struct Home: View {
       Group {
         if lib.allowed {
           VStack(spacing: 16) {
-            if let date = lib.trip {
+            if let focus = lib.focus {
+              Text(focus.title).font(.headline)
+            } else if let date = lib.trip {
               Text(date, format: .dateTime.day().month(.wide)).font(.headline)
             } else {
               HStack {
@@ -66,7 +69,7 @@ struct Home: View {
               Card(asset: asset).id(asset.localIdentifier)
             } else {
               Spacer()
-              if [.similar, .blurry].contains(lib.filter) && !lib.scanned {
+              if lib.focus == nil && [.similar, .blurry].contains(lib.filter) && !lib.scanned {
                 Button(lib.analysis ?? "Lokale Fotos analysieren") { Task { await lib.scan() } }
                   .disabled(lib.analysis != nil)
               } else {
@@ -85,8 +88,11 @@ struct Home: View {
               Button {
                 review = true
               } label: {
-                Label("Auswahl prüfen (\(lib.ordinary.count))", systemImage: "square.stack.3d.up")
-                  .frame(maxWidth: .infinity).padding(.vertical, 6)
+                Label(
+                  "Auswahl prüfen (\(lib.focus == nil ? lib.ordinary.count : lib.inboxMarks.count))",
+                  systemImage: "square.stack.3d.up"
+                )
+                .frame(maxWidth: .infinity).padding(.vertical, 6)
               }.buttonStyle(.borderedProminent).buttonBorderShape(.capsule)
             }
           }.padding(.horizontal).padding(.bottom, 8)
@@ -131,7 +137,7 @@ struct Home: View {
                 UIApplication.shared.open(URL(string: UIApplication.openSettingsURLString)!)
               }
             }
-            if lib.trip == nil {
+            if lib.trip == nil && lib.focus == nil {
               Button("Behaltene erneut zeigen", systemImage: "arrow.counterclockwise") {
                 lib.marks.removeAll { $0.choice == .keep }
                 lib.rebuild()
@@ -147,7 +153,7 @@ struct Home: View {
       history.removeAll { !new.contains($0) }
       if new.count == old.count + 1, let id = new.last { history.append(id) }
     }
-    .sheet(isPresented: $review) { Review() }
+    .sheet(isPresented: $review) { Review(inboxOnly: lib.focus != nil) }
   }
 }
 
@@ -223,18 +229,29 @@ struct Card: View {
             Label(category.isEmpty ? "Scanner" : category, systemImage: "text.viewfinder")
           }
         }
+        if asset.mediaType == .video {
+          NavigationLink {
+            Highlights(asset: asset)
+          } label: {
+            Label("Highlights", systemImage: "film.stack")
+          }
+        }
         if asset.isFavorite { Image(systemName: "heart.fill").foregroundStyle(.pink) }
         if let date = asset.creationDate {
           Text(date, format: .dateTime.day().month(.wide).year().hour().minute())
         }
       }.font(.subheadline.weight(.medium))
+      if asset.isFavorite { Label("Favorit geschützt", systemImage: "heart.fill").font(.caption) }
+      if let hint = lib.hint(asset) {
+        Label(hint, systemImage: "lightbulb").font(.caption).foregroundStyle(.secondary)
+      }
       HStack {
         action(.trash, "trash.fill")
         Spacer()
         action(.archive, "icloud.and.arrow.up.fill")
         Spacer()
         action(.keep, "checkmark")
-      }.padding(.horizontal, 10).disabled(image == nil)
+      }.padding(.horizontal, 10).disabled(image == nil || asset.isFavorite)
     }
     .task(id: retry) {
       failed = false
@@ -257,10 +274,11 @@ struct Card: View {
     }
   }
   func choose(_ choice: Choice) {
+    guard !asset.isFavorite else { return }
     if standalone {
       lib.undo(asset.localIdentifier)
       lib.marks.append(
-        Mark(id: asset.localIdentifier, choice: choice, edited: asset.modificationDate))
+        lib.manualMark(asset, choice))
       lib.rebuild()
       dismiss()
     } else {

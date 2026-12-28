@@ -38,13 +38,30 @@ SwipeClean nutzt den Microsoft-Anmeldedialog mit PKCE und fordert `offline_acces
 
 ### Archivieren
 
-Öffne das OneDrive-Archiv und melde dich mit deinem privaten Microsoft-Konto an. Wische Aufnahmen nach oben und starte den Sammelupload in der Auswahl. Lass die App im Vordergrund und bleibe im WLAN. Die App ordnet Dateien im eigenen OneDrive-Ordner nach Aufnahmejahr und Monat. Aufnahmen ohne Datum landen in `Undatiert`.
+Öffne das OneDrive-Archiv und melde dich mit deinem privaten Microsoft-Konto an. Wische Aufnahmen nach oben und starte den Sammelupload in der Auswahl. Lass die App im Vordergrund und beachte die Strom- und WLAN-Regeln. Die App ordnet Dateien im eigenen OneDrive-Ordner nach Aufnahmejahr und Monat. Aufnahmen ohne Datum landen in `Undatiert`.
 
 Zur Kontrolle lädt SwipeClean jede Datei erneut herunter und vergleicht die SHA-256-Prüfsumme. Das benötigt zusätzliche Bandbreite und temporären Speicher. Bei einem Abbruch können einzelne Dateien online verbleiben und bei einem erneuten Versuch doppelt angelegt werden. Eine erfolgreiche Prüfung bezieht sich auf den Zeitpunkt des Vergleichs. Alben, Favoriten und die Bearbeitungshistorie lassen sich aus den exportierten Dateien allein nicht vollständig wiederherstellen.
 
 ### Archiv ansehen
 
 Öffne **OneDrive-Archiv** im Dashboard oder **OneDrive-Archiv ansehen** in der Auswahl. Die Galerie zeigt Fotos und Videovorschauen aus dem SwipeClean-App-Ordner und seinen Unterordnern über WLAN. Tippe auf eine Vorschau und wische seitlich. Zum Abspielen eines Videos sichere es in Fotos.
+
+### Regeln und Vorschläge
+
+Über das Zahnrad oben rechts öffnest du **Regeln & Lernen**. Standardmäßig müssen für die Übertragung von OneDrive-Originalen WLAN und eine externe Stromquelle verfügbar sein. Beide Bedingungen sind einzeln abschaltbar. Auch induktives Laden zählt. Bei einer Unterbrechung die Übertragung erneut starten. Für die Galerie sind die Vorschauen weiterhin auf WLAN beschränkt. Apple Fotos verwaltet iCloud-Abrufe separat.
+
+- **Vorschlags-Inbox** sammelt Bildschirmvideos, die älter als 30 Tage sind. Den Grenzwert kannst du in der Inbox oder in den Einstellungen ändern. Das betrifft keine Screenshots. Favoriten und bereits sortierte Aufnahmen werden übersprungen.
+- **WhatsApp & Messenger** nutzt den Namen von WhatsApp-Alben. Mit **Dateinamen lokal prüfen** ergänzt du typische WhatsApp-Dateien. Die App merkt sich die Treffer und die negativen Ergebnisse. Umbenannte Dateien können fehlen. Ein Treffer belegt weder die Herkunft noch den Inhalt. Es gibt keinen Chat-Zugriff.
+- **Persönliche Vorschläge** zählen ab Version 1.3 deine Einzelentscheidungen je Kategorie. Ab zehn Entscheidungen und mindestens 70 Prozent Übereinstimmung zeigt die Karte deine häufigste Aktion. Nur Empfehlungen für Löschen und Archivieren landen in der Inbox. Rückgängig gemachte Entscheidungen zählen nicht. Nach dem Entfernen bleibt für das Lernen nur der Zähler. Unter **Regeln & Lernen** kannst du das Lernen pausieren und die Zähler löschen.
+- **Inbox-Auswahl prüfen** zeigt nur die vorgemerkten Aufnahmen aus der Inbox und der Wochenrunde. Du kannst jede Entscheidung zurücknehmen. Keine Regel löscht automatisch. Bei aktivierten iCloud-Fotos betrifft eine bestätigte Löschung alle synchronisierten Geräte.
+- **Digitaler Frühjahrsputz** zeigt die letzten sieben Tage nach Hinzufügedatum, auf älteren Geräten nach Aufnahmezeit. Bei Bedarf lokale Dateigrößen messen und die Wochenrunde öffnen. Neue Newsletter-Absender zählen ab dem zweiten Abgleich mit dem Mac. Für den Vergleich speichert die App lokal einen Hash pro Absender und den Zeitpunkt der ersten Beobachtung. Eine optionale Erinnerung kommt sonntags um 10 Uhr.
+- **Video-Highlights** erreichst du über **Highlights** auf der Videokarte. Sechs oder zehn gleichmäßig verteilte Vorschaubilder zeigen den Verlauf. Antippen startet das Video an dieser Stelle.
+
+### Archiv & Sicherheit
+
+**Bestand prüfen** vergleicht den OneDrive-App-Ordner mit lokalen Nachweisen aus Uploads ab Version 1.3 und früheren Bestandsprüfungen. Auch die beiden Teile neuer Live Photos werden einander zugeordnet. Bei bekannten Uploads zeigt die App an, ob die ursprüngliche Aufnahme noch in der freigegebenen Mediathek liegt. Ohne vorherige Referenz lassen sich verschwundene Dateien nicht erkennen. Eine neue Dateiversion kann auch durch Umbenennen entstehen.
+
+**Prüfsummen vergleichen** lädt die Dateien mit Referenzwert einzeln herunter und vergleicht SHA-256. Das kann viele GB übertragen. Bei älteren Archiven dient gegebenenfalls der im Dateinamen hinterlegte Wert als Referenz. Dateien ohne Vergleichswert werden ausgewiesen. Der Check ändert keine Dateien. Die Nachweise liegen pro OneDrive-App-Ordner lokal auf diesem Gerät und sind kein Ersatz für ein Backup.
 
 ### Lokale Analysen
 
@@ -58,7 +75,7 @@ Unter **Große Videos & Speicher → Lokale Analysen → Analysen zurücksetzen*
 
 1. Wähle 1, 5, 10 GB oder ein eigenes Ziel in GB und tippe auf **Stapel zusammenstellen**. Die App misst zuerst lokale Videos, bei Bedarf auch Fotos. Sie überspringt Favoriten, bereits sortierte Aufnahmen, nicht löschbare Objekte und komplexe Dateisätze wie bearbeitete Fotos. Messungen großer Mediatheken können dauern. Bei einem Stopp kannst du mit den bisherigen Ergebnissen arbeiten.
 2. Prüfe den Vorschlag. Wische eine Zeile zur Seite, um sie zu überspringen. Mit **Für OneDrive vormerken** landet die Auswahl in einer eigenen Liste. Sie ist später erneut im Speicher-Express erreichbar.
-3. Melde dich bei Microsoft an und starte den Upload. Lass die App im WLAN geöffnet. Für den temporären Export muss noch Platz auf dem Gerät sein. Die App prüft jede Datei nach dem Hochladen per Rückdownload und SHA-256. Vor dem Löschen prüft sie die OneDrive-Dateiversionen erneut. Bei einem Fehler bleiben die Originale erhalten. Entferne einen fehlerhaften Eintrag mit **Zurück**, um ihn erneut auszuwählen.
+3. Melde dich bei Microsoft an und starte den Upload. Lass die App während der Übertragung geöffnet. Für den temporären Export muss noch Platz auf dem Gerät sein. Die App prüft jede Datei nach dem Hochladen per Rückdownload und SHA-256. Vor dem Löschen prüft sie die OneDrive-Dateiversionen erneut. Bei einem Fehler bleiben die Originale erhalten. Entferne einen fehlerhaften Eintrag mit **Zurück**, um ihn erneut auszuwählen.
 4. Bestätige das Entfernen erst nach der Prüfung. **Bei iCloud-Fotos betrifft das alle synchronisierten Geräte.** Das Ziel bezieht sich auf gemessene Originalgrößen. „Zuletzt gelöscht“ und iCloud-Optimierung beeinflussen den tatsächlich frei werdenden Platz.
 5. Mit **Aus OneDrive zurückholen** öffnest du das Archiv. Wähle eine Aufnahme und tippe auf **In Fotos sichern**. Die App prüft neue Express-Dateien und importiert das Original mit Aufnahmedatum als neue Kopie. Die Cloud-Datei bleibt erhalten. Bei einem Live Photo müssen beide Dateien vorhanden sein. Belasse die generierten Dateinamen und die zusammengehörigen Dateien im selben Ordner. Der Name enthält die Prüfsumme und die Zuordnung. Ältere Dateien ohne diese Angaben können nur einzeln und ohne Prüfsummenvergleich zurückgeholt werden.
 
@@ -82,7 +99,7 @@ xcodebuild -project SwipeClean.xcodeproj -scheme SwipeClean \
 
 ## Dashboard
 
-Die Mediathek-Kachel öffnet den gewohnten Stapel. **Dienste & KI** befindet sich unten in der Übersicht. Alle Funktionen lassen sich unabhängig voneinander nutzen.
+Die Mediathek-Kachel öffnet den gewohnten Stapel. **Einstellungen & Dienste** befindet sich unten in der Übersicht. Alle Funktionen lassen sich unabhängig voneinander nutzen.
 
 ### Zeitreise und Best Shot
 
@@ -93,7 +110,7 @@ Die Mediathek-Kachel öffnet den gewohnten Stapel. **Dienste & KI** befindet sic
 
 - **Screenshots** öffnet den gefilterten Stapel. Lokale Texterkennung schlägt Kategorien wie Ticket, Beleg und Bestellung vor. Der Scanner zeigt den erkannten Text.
 - **Dokumente & Paperless** untersucht lokal verfügbare Vorschauen anhand von Text und Dokumentumrissen. Bei Bedarf lässt sich eine einzelne Aufnahme aus dem Fotostapel öffnen. Das Ergebnis ist ein Vorschlag. Der PDF-Export verwendet eine Bildvorschau mit bis zu 3200 Pixeln und enthält auch eventuell sichtbare Ränder oder Hintergrundinhalte.
-- Für Paperless-ngx in **Dienste & KI** den HTTPS-Hostnamen und einen persönlichen Token eintragen. Der optionale Build-Wert `PAPERLESS_HOST` in der lokalen Konfiguration stellt nur den Hostnamen vorein. Nach Bestätigung sendet SwipeClean das PDF an `/api/documents/post_document/`. Eine Auftrags-ID bestätigt die Annahme. Kontrolliere die fertige Verarbeitung in Paperless. Die Aufnahme bleibt in Fotos erhalten.
+- Für Paperless-ngx in **Einstellungen & Dienste** den HTTPS-Hostnamen und einen persönlichen Token eintragen. Der optionale Build-Wert `PAPERLESS_HOST` in der lokalen Konfiguration stellt nur den Hostnamen vorein. Nach Bestätigung sendet SwipeClean das PDF an `/api/documents/post_document/`. Eine Auftrags-ID bestätigt die Annahme. Kontrolliere die fertige Verarbeitung in Paperless. Die Aufnahme bleibt in Fotos erhalten.
 - **Große Videos & Speicher** sortiert messbare lokale Videodateien nach Größe. Nicht messbare Dateien bleiben sichtbar. Die Statistik summiert nur gemessene Werte ab Version 1.1. Die Größe entfernter Dateien entspricht wegen iCloud und „Zuletzt gelöscht“ nicht unbedingt dem gewonnenen Speicher.
 
 ### Kontakte
@@ -123,6 +140,8 @@ Bei einer einzelnen Notiz, einem Newsletter-Betreff oder einem OCR-Text lässt s
 
 ```sh
 node Tests/MacReaderTests.js
+xcrun swiftc SwipeClean/CleanupRules.swift Tests/CleanupRulesTests.swift -o /tmp/SwipeClean-rules-tests
+/tmp/SwipeClean-rules-tests
 xcrun swiftc SwipeClean/AnalysisCache.swift Tests/AnalysisCacheTests.swift -o /tmp/SwipeClean-cache-tests
 /tmp/SwipeClean-cache-tests
 xcrun swiftc SwipeClean/Tools.swift Tests/ToolsTests.swift -o /tmp/SwipeClean-tools-tests

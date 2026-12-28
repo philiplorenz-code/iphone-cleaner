@@ -4,7 +4,15 @@
 
 [Auf dem iPhone installieren](docs/Anleitung.md#auf-dem-iphone-installieren) · [OneDrive einrichten](docs/Anleitung.md#onedrive-für-private-microsoft-konten) · [Wie die App entstanden ist](https://me.philiplorenz.com/projekte/swipeclean)
 
-## Drei neue Wege zum Aufräumen
+## Was kann diese Woche weg?
+
+Ein langes Video ansehen, nur um herauszufinden, was darin passiert? **Highlights** zeigt dir eine Reihe von Szenen. Tippe auf eine davon und das Video startet an dieser Stelle.
+
+In der **Vorschlags-Inbox** findest du alte Bildschirmvideos, mögliche WhatsApp-Medien und Empfehlungen aus deinen eigenen Entscheidungen. Favoriten sind geschützt. Der **digitale Frühjahrsputz** fasst die letzten sieben Tage zusammen und bietet dir eine kurze Wochenrunde an.
+
+**Archiv & Sicherheit** zeigt dir, welche bekannten OneDrive-Dateien fehlen, sich verändert haben oder zu einem unvollständigen Live Photo gehören. Auf Wunsch prüft die App die Dateiinhalte per Rückdownload. [Regeln und Prüfungen einrichten](docs/Anleitung.md#regeln-und-vorschläge)
+
+## Weitere Wege zum Aufräumen
 
 - **Zeitreise.** Was hast du heute vor einem Jahr fotografiert? Sortiere den gleichen Kalendertag aus früheren Jahren, sieh deinen Fortschritt im Kalender und lass dich auf Wunsch um 9 Uhr erinnern.
 - **Best Shot.** Vergleiche ähnliche Aufnahmen mit gemeinsamem Zoom. Du wählst den Gewinner. Favoriten sind geschützt, die übrigen Bilder kommen erst in die Prüfliste.
@@ -26,7 +34,7 @@ Wähle einen Monat, nur Screenshots oder die größten Videos. Dann entscheidest
 
 ### Warum das Archiv zweimal Daten überträgt
 
-Nach dem Upload lädt SwipeClean jede Datei über WLAN noch einmal herunter und vergleicht ihre SHA-256-Prüfsumme mit dem Original. Bei Live Photos müssen auch die Videodaten übereinstimmen. Fehlt ein Teil, bleibt die Aufnahme für das Löschen gesperrt.
+Nach dem Upload lädt SwipeClean jede Datei zur Kontrolle noch einmal herunter und vergleicht ihre SHA-256-Prüfsumme mit dem Original. Bei Live Photos müssen auch die Videodaten übereinstimmen. Fehlt ein Teil, bleibt die Aufnahme für das Löschen gesperrt.
 
 <br clear="right">
 

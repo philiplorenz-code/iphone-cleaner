@@ -24,6 +24,7 @@ struct AnalysisRecord: Codable {
   var bytes: Int64?
   var features: VisualFeatures?
   var hint: DocumentHint?
+  var messenger: Bool?
 }
 
 // Single writer, owned by Library on the main actor. Only changed rows go to disk.
