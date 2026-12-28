@@ -2,7 +2,7 @@
 
 **Wieso liegt die Bordkarte vom letzten Sommer noch zwischen den Urlaubsfotos?** Ich wollte beim Aufräumen weniger durch Menüs tippen. Also habe ich SwipeClean gebaut. Die App zeigt dir eine Aufnahme nach der anderen und merkt sich, wo du aufgehört hast.
 
-[Auf dem iPhone installieren](docs/Anleitung.md#auf-dem-iphone-installieren) · [OneDrive einrichten](docs/Anleitung.md#onedrive-für-private-microsoft-konten) · [Wie die App entstanden ist](https://me.philiplorenz.com/projekte/swipeclean)
+[Auf dem iPhone installieren](docs/Anleitung.md#auf-dem-iphone-installieren) · [OneDrive einrichten](docs/Anleitung.md#onedrive-für-private-microsoft-konten) · [Wie die App entstanden ist](docs/Projekt.md)
 
 ## Drei Gesten für die Mediathek
 
