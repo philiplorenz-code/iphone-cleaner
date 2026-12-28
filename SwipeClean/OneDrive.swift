@@ -60,6 +60,7 @@ final class OneDrive: NSObject, ObservableObject, ASWebAuthenticationPresentatio
   }
   func login() async {
     guard auth == nil else { return }
+    notice = nil
     guard UUID(uuidString: client) != nil else {
       notice = "Die Microsoft-App-ID fehlt."
       return
@@ -131,10 +132,15 @@ final class OneDrive: NSObject, ObservableObject, ASWebAuthenticationPresentatio
     until = Date().addingTimeInterval((json["expires_in"] as? Double ?? 3600) - 120)
     connected = true
   }
+  private var refreshing: Task<Void, Error>?
   func authorize() async throws -> String {
+    if let refreshing { try await refreshing.value; return token }
     if until < Date() {
       guard let refresh = saved() else { throw DriveError("Bitte OneDrive verbinden.") }
-      try await exchange(["grant_type": "refresh_token", "refresh_token": refresh])
+      let task = Task { try await self.exchange(["grant_type": "refresh_token", "refresh_token": refresh]) }
+      refreshing = task
+      defer { refreshing = nil }
+      try await task.value
     }
     return token
   }

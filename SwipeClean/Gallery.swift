@@ -1,0 +1,208 @@
+import ImageIO
+import SwiftUI
+
+private struct GalleryClient {
+  let drive: OneDrive
+  let session: URLSession
+
+  func request(_ url: URL) async throws -> URLRequest {
+    try ArchiveIndex.validate(url)
+    var request = URLRequest(url: url)
+    request.allowsCellularAccess = false
+    request.setValue("Bearer " + (try await drive.authorize()), forHTTPHeaderField: "Authorization")
+    return request
+  }
+
+  func data(_ url: URL) async throws -> Data {
+    let (data, response) = try await session.data(for: request(url))
+    try check(response)
+    return data
+  }
+
+  func check(_ response: URLResponse) throws {
+    let status = (response as? HTTPURLResponse)?.statusCode
+    switch status {
+    case 200: return
+    case 401, 403:
+      throw DriveError(
+        "Bitte melde dich erneut bei Microsoft an und erlaube den Zugriff auf den App-Ordner.")
+    case 429: throw DriveError("OneDrive ist gerade ausgelastet. Bitte versuche es später erneut.")
+    default: throw DriveError("OneDrive konnte die Daten nicht laden (\(status ?? 0)).")
+    }
+  }
+
+  func image(_ photo: ArchivePhoto, full: Bool) async throws -> UIImage {
+    let path = full ? "content" : "thumbnails/0/large/content"
+    let url = ArchiveIndex.root.appendingPathComponent("items").appendingPathComponent(photo.id)
+      .appendingPathComponent(path)
+    let (file, response) = try await session.download(for: request(url))
+    defer { try? FileManager.default.removeItem(at: file) }
+    try check(response)
+    try Task.checkCancellation()
+    let options: [CFString: Any] = [
+      kCGImageSourceCreateThumbnailFromImageAlways: true,
+      kCGImageSourceCreateThumbnailWithTransform: true,
+      kCGImageSourceThumbnailMaxPixelSize: full ? 3200 : 420,
+      kCGImageSourceShouldCacheImmediately: true,
+    ]
+    guard let source = CGImageSourceCreateWithURL(file as CFURL, nil),
+      let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
+    else { throw DriveError("Bildformat nicht unterstützt.") }
+    return UIImage(cgImage: image)
+  }
+}
+
+struct Gallery: View {
+  @EnvironmentObject private var drive: OneDrive
+  @State private var albums = [[ArchivePhoto]]()
+  @State private var loading = true
+  @State private var error: String?
+  @State private var selection: ArchivePhoto?
+  @State private var revision = 0
+  @State private var session = URLSession(configuration: .ephemeral)
+  private var client: GalleryClient { GalleryClient(drive: drive, session: session) }
+
+  var body: some View {
+    ScrollView {
+      LazyVStack(alignment: .leading, spacing: 16) {
+        Text("Fotos im SwipeClean-Ordner · nur über WLAN")
+          .font(.subheadline).foregroundStyle(.secondary).padding(.horizontal)
+        if !drive.connected {
+          ContentUnavailableView {
+            Label("Dein OneDrive-Archiv", systemImage: "cloud")
+          } description: {
+            Text(drive.notice ?? "Melde dich an, um archivierte Fotos anzusehen.")
+          } actions: {
+            Button("Mit Microsoft anmelden") { Task { await drive.login() } }.buttonStyle(
+              .borderedProminent)
+          }
+        } else {
+          ForEach(albums, id: \.first?.id) { group in
+            HStack {
+              Text(group.first?.album ?? "").font(.headline)
+              Spacer()
+              Text("\(group.count)").foregroundStyle(.secondary)
+            }.padding(.horizontal)
+            LazyVGrid(
+              columns: Array(repeating: GridItem(.flexible(), spacing: 3), count: 3), spacing: 3
+            ) {
+              ForEach(group) { photo in
+                Button {
+                  selection = photo
+                } label: {
+                  Color.secondary.opacity(0.1).aspectRatio(1, contentMode: .fit)
+                    .overlay { RemotePhoto(photo: photo, client: client, full: false) }
+                    .clipped().contentShape(Rectangle())
+                }.buttonStyle(.plain).accessibilityLabel(photo.name)
+              }
+            }.padding(.horizontal, 4)
+          }
+          if loading {
+            ProgressView("Archiv laden …").frame(maxWidth: .infinity).padding()
+          } else if let error {
+            ContentUnavailableView {
+              Label("Archiv nicht vollständig geladen", systemImage: "wifi.exclamationmark")
+            } description: {
+              Text(error)
+            } actions: {
+              Button("Erneut versuchen") { revision += 1 }
+              Button("Neu anmelden") {
+                Task {
+                  await drive.login()
+                  revision += 1
+                }
+              }
+            }
+          } else if albums.isEmpty {
+            ContentUnavailableView(
+              "Noch keine Fotos", systemImage: "photo.on.rectangle.angled",
+              description: Text("Nach dem Hochladen erscheinen deine Bilder hier."))
+          }
+        }
+      }.padding(.vertical)
+    }
+    .navigationTitle("OneDrive").navigationBarTitleDisplayMode(.large)
+    .toolbar {
+      Button("Aktualisieren", systemImage: "arrow.clockwise") { revision += 1 }.disabled(
+        loading || !drive.connected)
+    }
+    .task(id: "\(revision)-\(drive.connected)") {
+      guard drive.connected else { return }
+      loading = true
+      error = nil
+      albums = []
+      do {
+        try await ArchiveIndex(read: client.data).load { group in
+          if !Task.isCancelled { await MainActor.run { albums.append(group) } }
+        }
+      } catch {
+        if !Task.isCancelled { self.error = error.localizedDescription }
+      }
+      if !Task.isCancelled { loading = false }
+    }
+    .fullScreenCover(item: $selection) { start in
+      Viewer(photos: albums.flatMap { $0 }, client: client, current: start)
+    }
+  }
+}
+
+private struct RemotePhoto: View {
+  let photo: ArchivePhoto
+  let client: GalleryClient
+  let full: Bool
+  @State private var image: UIImage?
+  @State private var failed = false
+  @State private var retry = 0
+  var body: some View {
+    GeometryReader { geo in
+      ZStack {
+        if let image {
+          Image(uiImage: image).resizable().aspectRatio(contentMode: full ? .fit : .fill)
+        } else if failed {
+          if full {
+            Button("Bild erneut laden", systemImage: "arrow.clockwise") { retry += 1 }.tint(.white)
+          } else {
+            Image(systemName: "photo.badge.exclamationmark").foregroundStyle(.secondary)
+          }
+        } else {
+          ProgressView()
+        }
+      }.frame(width: geo.size.width, height: geo.size.height)
+    }.task(id: "\(photo.id)-\(retry)") {
+      guard image == nil else { return }
+      failed = false
+      do {
+        let result = try await client.image(photo, full: full)
+        try Task.checkCancellation()
+        image = result
+      } catch { if !Task.isCancelled { failed = true } }
+    }
+  }
+}
+
+private struct Viewer: View {
+  let photos: [ArchivePhoto]
+  let client: GalleryClient
+  @State var current: ArchivePhoto
+  @Environment(\.dismiss) private var dismiss
+  var body: some View {
+    VStack {
+      HStack {
+        Text(current.album).font(.headline)
+        Spacer()
+        Button("Schließen", systemImage: "xmark.circle.fill") { dismiss() }.labelStyle(.iconOnly)
+          .font(.title)
+      }.padding(.horizontal)
+      TabView(selection: $current) {
+        ForEach(photos) { photo in
+          RemotePhoto(photo: photo, client: client, full: true).tag(photo)
+        }
+      }.tabViewStyle(.page(indexDisplayMode: .never))
+      Text(current.name).lineLimit(1).truncationMode(.middle).font(.caption).padding(.horizontal)
+      Text("\((photos.firstIndex(of:current) ?? 0)+1) von \(photos.count)").font(
+        .caption.monospacedDigit()
+      ).foregroundStyle(.secondary)
+    }.padding(.vertical).background(Color.black.ignoresSafeArea()).preferredColorScheme(.dark).tint(
+      .white)
+  }
+}

@@ -101,11 +101,9 @@ struct Home: View {
       .navigationTitle("SwipeClean").navigationBarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .topBarLeading) {
-          Button {
-            review = true
-          } label: {
+          NavigationLink { Gallery() } label: {
             Image(systemName: "cloud")
-          }.accessibilityLabel("OneDrive und Auswahl")
+          }.accessibilityLabel("OneDrive-Fotos")
         }
         ToolbarItem(placement: .topBarTrailing) {
           Menu {

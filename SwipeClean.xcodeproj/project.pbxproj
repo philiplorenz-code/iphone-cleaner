@@ -10,8 +10,10 @@
 		0169E93302E4614108B85D22 /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D62654F69A349423BB90721 /* App.swift */; };
 		2BAB3D3971D49A2C0C0ACFAD /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 2763B8EB7C371019AEF20BE9 /* Assets.xcassets */; };
 		514851BD33B243504F6A4B88 /* OneDrive.swift in Sources */ = {isa = PBXBuildFile; fileRef = D67887919FDC81D747522562 /* OneDrive.swift */; };
+		5290AE7049A7952992453ED2 /* ArchiveIndex.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F70F832D300E1BE7B5F9E3B /* ArchiveIndex.swift */; };
 		8783B0E58036552FB3995759 /* Library.swift in Sources */ = {isa = PBXBuildFile; fileRef = A31EDA02209476BF5DF59416 /* Library.swift */; };
 		90C437C38AE50BB478E81D5A /* Scan.swift in Sources */ = {isa = PBXBuildFile; fileRef = F01C0034FB175B8EDEBE325E /* Scan.swift */; };
+		A8ED92CF1AE84348A17F3533 /* Gallery.swift in Sources */ = {isa = PBXBuildFile; fileRef = E067C12B31A47C9B19255A7A /* Gallery.swift */; };
 		BE28E326A91C7F4692FD56FE /* Review.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69DD42AA9C9A6CB89D71EB0E /* Review.swift */; };
 /* End PBXBuildFile section */
 
@@ -19,11 +21,13 @@
 		0DC0238AEA1AC55F9BEF9488 /* Config.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config.xcconfig; sourceTree = "<group>"; };
 		2763B8EB7C371019AEF20BE9 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		2BD4F0ABAC8E138BE2B9692C /* SwipeClean.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = SwipeClean.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		5F70F832D300E1BE7B5F9E3B /* ArchiveIndex.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArchiveIndex.swift; sourceTree = "<group>"; };
 		69DD42AA9C9A6CB89D71EB0E /* Review.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Review.swift; sourceTree = "<group>"; };
 		78BFCC6D0181172C2DC13458 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		8D62654F69A349423BB90721 /* App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
 		A31EDA02209476BF5DF59416 /* Library.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Library.swift; sourceTree = "<group>"; };
 		D67887919FDC81D747522562 /* OneDrive.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OneDrive.swift; sourceTree = "<group>"; };
+		E067C12B31A47C9B19255A7A /* Gallery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Gallery.swift; sourceTree = "<group>"; };
 		F01C0034FB175B8EDEBE325E /* Scan.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Scan.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -32,7 +36,9 @@
 			isa = PBXGroup;
 			children = (
 				8D62654F69A349423BB90721 /* App.swift */,
+				5F70F832D300E1BE7B5F9E3B /* ArchiveIndex.swift */,
 				2763B8EB7C371019AEF20BE9 /* Assets.xcassets */,
+				E067C12B31A47C9B19255A7A /* Gallery.swift */,
 				78BFCC6D0181172C2DC13458 /* Info.plist */,
 				A31EDA02209476BF5DF59416 /* Library.swift */,
 				D67887919FDC81D747522562 /* OneDrive.swift */,
@@ -139,6 +145,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				0169E93302E4614108B85D22 /* App.swift in Sources */,
+				5290AE7049A7952992453ED2 /* ArchiveIndex.swift in Sources */,
+				A8ED92CF1AE84348A17F3533 /* Gallery.swift in Sources */,
 				8783B0E58036552FB3995759 /* Library.swift in Sources */,
 				514851BD33B243504F6A4B88 /* OneDrive.swift in Sources */,
 				BE28E326A91C7F4692FD56FE /* Review.swift in Sources */,
@@ -219,7 +227,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 4;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = SwipeClean/Info.plist;
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "SwipeClean zeigt deine Fotos und Videos zum Sortieren an. Gelöscht wird erst nach deiner Bestätigung.";
@@ -244,7 +252,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 4;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = SwipeClean/Info.plist;
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "SwipeClean zeigt deine Fotos und Videos zum Sortieren an. Gelöscht wird erst nach deiner Bestätigung.";

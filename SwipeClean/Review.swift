@@ -22,7 +22,7 @@ struct Review: View {
         }
         Section("Privates OneDrive") {
           if drive.connected {
-            Label("OneDrive verbunden", systemImage: "cloud.fill")
+            NavigationLink { Gallery() } label: { Label("OneDrive-Fotos ansehen", systemImage: "cloud.fill") }
             Button("Alle vorgemerkten Dateien hochladen") {
               Task { await uploadAll() }
             }.disabled(!lib.pending.contains { $0.choice == .archive && !$0.verified })

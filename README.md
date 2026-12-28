@@ -51,6 +51,12 @@ Tippe auf die Wolke und melde dich mit deinem privaten Microsoft-Konto an. Wisch
 
 Zur Kontrolle lädt SwipeClean jede Datei erneut herunter und vergleicht die SHA-256-Prüfsumme. Das benötigt zusätzliche Bandbreite und temporären Speicher. Bei einem Abbruch können einzelne Dateien online verbleiben und bei einem erneuten Versuch doppelt angelegt werden. Eine erfolgreiche Prüfung bezieht sich auf den Zeitpunkt des Vergleichs. Alben, Favoriten und die Bearbeitungshistorie lassen sich aus den exportierten Dateien allein nicht vollständig wiederherstellen.
 
+### Archiv ansehen
+
+Tippe oben links auf die Wolke oder in der Auswahl auf **OneDrive-Fotos ansehen**. Die Galerie zeigt Fotos aus dem SwipeClean-App-Ordner und seinen Unterordnern, auch wenn sie in Apple Fotos bereits gelöscht wurden. Andere OneDrive-Ordner und Videos bleiben außen vor. Live Photos erscheinen als Standbild.
+
+Tippe eine Vorschau für die Vollbildansicht an und wische seitlich zum nächsten Bild. Das Pfeilsymbol aktualisiert die Galerie. Zum Anzeigen brauchst du WLAN. Die Galerie liest Vorschaubilder und lädt für die große Ansicht die Bilddatei. Sie schreibt nichts in die iPhone-Mediathek und bietet keine Löschaktion an.
+
 ### Alternativ über die Dateien-App
 
 Aktiviere OneDrive in Dateien. Wähle **Exportieren** und speichere alle Teile einer Aufnahme. Bei Live Photos gehören Bild und Video zusammen. Warte auf die Synchronisierung und wähle über **Kopie prüfen** sämtliche Teile aus OneDrive erneut aus. Beim manuellen Export kann auch eine lokale Kopie den Vergleich bestehen. Kontrolliere den Speicherort selbst.
