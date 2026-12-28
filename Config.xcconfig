@@ -1,0 +1,3 @@
+PRODUCT_BUNDLE_IDENTIFIER = org.example.SwipeClean
+ONEDRIVE_CLIENT_ID =
+#include? "Local.xcconfig"

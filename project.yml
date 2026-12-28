@@ -1,0 +1,25 @@
+name: SwipeClean
+options:
+  deploymentTarget:
+    iOS: "17.0"
+targets:
+  SwipeClean:
+    type: application
+    platform: iOS
+    sources: [SwipeClean]
+    configFiles:
+      Debug: Config.xcconfig
+      Release: Config.xcconfig
+    settings:
+      GENERATE_INFOPLIST_FILE: YES
+      INFOPLIST_FILE: SwipeClean/Info.plist
+      INFOPLIST_KEY_NSPhotoLibraryUsageDescription: "SwipeClean zeigt deine Fotos und Videos zum Sortieren an. Gelöscht wird erst nach deiner Bestätigung."
+      INFOPLIST_KEY_UILaunchScreen_Generation: YES
+      INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+      INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+      TARGETED_DEVICE_FAMILY: "1"
+      SWIFT_VERSION: "5.0"
+      CODE_SIGN_STYLE: Automatic
+      ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+      MARKETING_VERSION: "1.0"
+      CURRENT_PROJECT_VERSION: "3"
