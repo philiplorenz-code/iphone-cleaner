@@ -1,118 +1,53 @@
-<img src="SwipeClean/Assets.xcassets/AppIcon.appiconset/Icon.png" width="100" alt="SwipeClean">
+![SwipeClean – Ein Foto. Ein Wisch. Deine Entscheidung.](assets/swipeclean.png)
 
-# SwipeClean
+**Wieso liegt die Bordkarte vom letzten Sommer noch zwischen den Urlaubsfotos?** Ich wollte beim Aufräumen weniger durch Menüs tippen. Also habe ich SwipeClean gebaut. Die App zeigt dir eine Aufnahme nach der anderen und merkt sich, wo du aufgehört hast.
 
-Mit SwipeClean sortierst du Fotos, Videos und Live Photos direkt auf dem iPhone. Wähle einen Monat oder Medientyp und entscheide Aufnahme für Aufnahme. Die App speichert deinen Fortschritt lokal.
+[Auf dem iPhone installieren](docs/Anleitung.md#auf-dem-iphone-installieren) · [OneDrive einrichten](docs/Anleitung.md#onedrive-für-private-microsoft-konten) · [Wie die App entstanden ist](https://me.philiplorenz.com/projekte/swipeclean)
 
-| Geste | Aktion |
+## Drei Gesten für die Mediathek
+
+<img src="docs/dashboard.png" width="220" align="right" alt="Das SwipeClean-Dashboard im iPhone-Simulator">
+
+Wähle einen Monat, nur Screenshots oder die größten Videos. Dann entscheidest du Bild für Bild.
+
+| Wischen | Was passiert |
 | --- | --- |
-| Rechts | Aufnahme behalten und beim nächsten Durchgang überspringen |
-| Links | Für die Löschliste vormerken |
-| Oben | Für das OneDrive-Archiv vormerken |
-| Zurück-Pfeil | Letzte Entscheidung rückgängig machen |
+| → Rechts | Behalten |
+| ← Links | Zum Löschen vormerken |
+| ↑ Oben | Für OneDrive vormerken |
 
-## Erste Runde
+**Falsch gewischt?** Mit dem Zurück-Pfeil holst du die letzte Aufnahme wieder in den Stapel. Erst in der Auswahl bestätigst du, was wirklich weg kann.
 
-1. Gib zum Ausprobieren ein paar entbehrliche Fotos frei. Weitere Aufnahmen kannst du später in den iOS-Einstellungen freigeben.
-2. Sortiere mit Gesten oder den drei Tasten. Im Menü kannst du behaltene Bilder wieder anzeigen und lokal verfügbare Vorschauen auf Ähnlichkeit und Unschärfe prüfen. Die Analyse liefert nur Hinweise.
-3. Öffne **Auswahl prüfen**. Mit **Zurück** entfernst du einzelne Aufnahmen aus der Liste.
-4. Kontrolliere vor dem Löschen die Auswahl und bestätige anschließend den iOS-Dialog. Für das Archiv vorgemerkte Aufnahmen werden erst nach erfolgreichem Dateivergleich freigegeben.
+### Warum das Archiv zweimal Daten überträgt
 
-> **Bei aktivierten iCloud-Fotos wirkt sich das Löschen auf alle synchronisierten Geräte aus.** Prüfe vor dem ersten größeren Durchgang mit einer Testaufnahme, ob du das Original aus OneDrive wieder öffnen kannst.
+Nach dem Upload lädt SwipeClean jede Datei über WLAN noch einmal herunter und vergleicht ihre SHA-256-Prüfsumme mit dem Original. Bei Live Photos müssen auch die Videodaten übereinstimmen. Fehlt ein Teil, bleibt die Aufnahme für das Löschen gesperrt.
 
-## Auf dem iPhone installieren
+<br clear="right">
 
-Du brauchst einen Mac mit Xcode, ein iPhone mit iOS 17 oder neuer und zum Signieren einen Apple-Account. Das Projekt verwendet SwiftUI, PhotoKit, AVKit und CryptoKit ohne externe Swift-Pakete.
+> [!IMPORTANT]
+> Bei aktiven iCloud-Fotos löscht du auf allen synchronisierten Geräten. Die Dateiprüfung ersetzt kein Backup deiner Fotos-Mediathek. Aus dem Archiv lassen sich Bilder zurückholen, Live Photos derzeit nur als Standbild.
 
-1. Klone das Repository. Lege neben `Config.xcconfig` eine lokale Datei namens `Local.xcconfig` an. Wenn sie bereits existiert, behalte die vorhandenen Werte. Ersetze die Platzhalter durch deine eigenen Angaben. Die letzte Zeile ist optional.
+## Was sonst noch liegen bleibt
 
-   ```xcconfig
-   PRODUCT_BUNDLE_IDENTIFIER = de.beispiel.swipeclean
-   DEVELOPMENT_TEAM = DEINE_TEAM_ID
-   ONEDRIVE_CLIENT_ID = DEINE_MICROSOFT_CLIENT_ID
-   ```
-2. Öffne `SwipeClean.xcodeproj`. Melde dich in Xcode unter **Settings → Accounts** an und prüfe unter **Signing & Capabilities** dein Team.
-3. Kopple das iPhone per USB, aktiviere den Entwicklermodus und wähle es in Xcode als Ziel. Starte die App mit ⌘R. Vertraue dem Entwicklerprofil bei Bedarf unter **Einstellungen → Allgemein → VPN und Geräteverwaltung**.
-4. Für spätere Updates kann Xcode ein gekoppeltes Gerät im selben Netzwerk erreichen. Verwende weiterhin dasselbe Team und dieselbe Bundle-ID. Wenn du die App entfernst, geht der lokale Sortierstand verloren.
+- **Screenshots und Belege.** Die lokale Texterkennung hilft beim Finden von Tickets und Rechnungen. Einen Beleg kannst du als PDF an Paperless-ngx schicken.
+- **Große Videos.** Sieh dir die größten messbaren Originale zuerst an. Die Statistik trennt Dateigrößen vom freien Gerätespeicher.
+- **Kontakte.** Vergleiche Einträge mit derselben Nummer oder E-Mail-Adresse und ergänze fehlende Daten aus einer Signatur.
+- **Notizen und Newsletter.** Der [Mac-Helfer](docs/Anleitung.md#mac-für-notizen-und-newsletter) findet alte Notizen und gruppiert Newsletter nach Absender. Du entscheidest, ob du ein Abmeldeziel öffnest.
 
-Bei kostenloser Signierung läuft das Profil nach sieben Tagen ab. Vor Ablauf erneut über Xcode installieren. Die alternative Verlängerung über AltStore Classic muss noch auf dem Gerät getestet werden.
+## Selbst bauen
 
-## OneDrive für private Microsoft-Konten
-
-### Einmalige Konfiguration
-
-Registriere bei Microsoft Entra eine App für private Microsoft-Konten. Konfiguriere für den mobilen Client die Weiterleitung `msauth.<Bundle-ID>://auth` mit der tatsächlichen Bundle-ID. Erlaube in Microsoft Graph die delegierte Berechtigung `Files.ReadWrite.AppFolder`. Trage die Anwendungs-ID als `ONEDRIVE_CLIENT_ID` in die lokale Konfiguration ein und baue die App neu.
-
-SwipeClean nutzt den Microsoft-Anmeldedialog mit PKCE und fordert `offline_access` an. Das Aktualisierungstoken liegt im iOS-Schlüsselbund. Ein Client-Secret ist nicht erforderlich. Die lokale Konfiguration, Signaturdateien und Xcode-Benutzerdaten sind von Git ausgeschlossen.
-
-### Archivieren
-
-Tippe auf die Wolke und melde dich mit deinem privaten Microsoft-Konto an. Wische Aufnahmen nach oben und starte den Sammelupload in der Auswahl. Lass die App im Vordergrund und bleibe im WLAN. Die App ordnet Dateien im eigenen OneDrive-Ordner nach Aufnahmejahr und Monat. Aufnahmen ohne Datum landen in `Undatiert`.
-
-Zur Kontrolle lädt SwipeClean jede Datei erneut herunter und vergleicht die SHA-256-Prüfsumme. Das benötigt zusätzliche Bandbreite und temporären Speicher. Bei einem Abbruch können einzelne Dateien online verbleiben und bei einem erneuten Versuch doppelt angelegt werden. Eine erfolgreiche Prüfung bezieht sich auf den Zeitpunkt des Vergleichs. Alben, Favoriten und die Bearbeitungshistorie lassen sich aus den exportierten Dateien allein nicht vollständig wiederherstellen.
-
-### Archiv ansehen
-
-Tippe oben links auf die Wolke oder in der Auswahl auf **OneDrive-Fotos ansehen**. Die Galerie zeigt Fotos aus dem SwipeClean-App-Ordner und seinen Unterordnern, auch wenn sie in Apple Fotos bereits gelöscht wurden. Andere OneDrive-Ordner und Videos bleiben außen vor. Live Photos erscheinen als Standbild.
-
-Tippe eine Vorschau für die Vollbildansicht an und wische seitlich zum nächsten Bild. Das Pfeilsymbol aktualisiert die Galerie. Zum Anzeigen brauchst du WLAN. Die Galerie liest Vorschaubilder und lädt für die große Ansicht die Bilddatei. Sie schreibt nichts in die iPhone-Mediathek und bietet keine Löschaktion an.
-
-### Alternativ über die Dateien-App
-
-Aktiviere OneDrive in Dateien. Wähle **Exportieren** und speichere alle Teile einer Aufnahme. Bei Live Photos gehören Bild und Video zusammen. Warte auf die Synchronisierung und wähle über **Kopie prüfen** sämtliche Teile aus OneDrive erneut aus. Beim manuellen Export kann auch eine lokale Kopie den Vergleich bestehen. Kontrolliere den Speicherort selbst.
-
-## Entwicklung
-
-Das Xcode-Projekt ist im Repository enthalten. Ändere die Projektstruktur in `project.yml` und erzeuge das Projekt bei Bedarf mit `xcodegen generate` neu. Die lokale Konfiguration bleibt dabei erhalten.
-
-Ein Build ohne Gerätesignatur prüft die Kompilierung auch ohne persönliche Konfiguration.
+Du brauchst Xcode und ein iPhone mit iOS 17 oder neuer. Der optionale Mac-Helfer läuft ab macOS 14. Das Projekt verwendet SwiftUI und Apples Systemframeworks.
 
 ```sh
-xcodebuild -project SwipeClean.xcodeproj -scheme SwipeClean \
-  -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build
+git clone https://github.com/philiplorenz-code/iphone-cleaner.git
+cd iphone-cleaner
+open SwipeClean.xcodeproj
 ```
 
-## Version 1.1 · Dashboard
+Wähle in Xcode **SwipeClean** als Ziel, richte [dein eigenes Team und deine Bundle-ID](docs/Anleitung.md#auf-dem-iphone-installieren) ein und starte mit **⌘R**. Für die erste Runde genügen ein paar Testfotos.
 
-Die Mediathek-Kachel öffnet den gewohnten Stapel. **Dienste & KI** befindet sich unten in der Übersicht. Alle Funktionen lassen sich unabhängig voneinander nutzen.
+## Was bleibt auf dem Gerät?
 
-### Fotos, Videos und Dokumente
+Sortierstand und Bilderkennung bleiben lokal. Für OneDrive, Paperless und den Mac-Helfer richtest du die Verbindung selbst ein. Die [optionale KI](docs/Anleitung.md#optionale-ki) ist zunächst ausgeschaltet. Vor jeder Anfrage siehst du den Text, den du an den gewählten Anbieter schickst. Schlüssel gehören in den Geräte-Schlüsselbund.
 
-- **Screenshots** öffnet den gefilterten Stapel. Lokale Texterkennung schlägt Kategorien wie Ticket, Beleg und Bestellung vor. Der Scanner zeigt den erkannten Text.
-- **Dokumente & Paperless** untersucht lokal verfügbare Vorschauen anhand von Text und Dokumentumrissen. Bei Bedarf lässt sich eine einzelne Aufnahme aus dem Fotostapel öffnen. Das Ergebnis ist ein Vorschlag. Der PDF-Export verwendet eine Bildvorschau mit bis zu 3200 Pixeln und enthält auch eventuell sichtbare Ränder oder Hintergrundinhalte.
-- Für Paperless-ngx in **Dienste & KI** den HTTPS-Hostnamen und einen persönlichen Token eintragen. Der optionale Build-Wert `PAPERLESS_HOST` in der lokalen Konfiguration stellt nur den Hostnamen vorein. Nach Bestätigung sendet SwipeClean das PDF an `/api/documents/post_document/`. Eine Auftrags-ID bestätigt die Annahme. Kontrolliere die fertige Verarbeitung in Paperless. Die Aufnahme bleibt in Fotos erhalten.
-- **Große Videos & Speicher** sortiert messbare lokale Videodateien nach Größe. Nicht messbare Dateien bleiben sichtbar. Die Statistik summiert nur gemessene Werte ab Version 1.1. Die Größe entfernter Dateien entspricht wegen iCloud und „Zuletzt gelöscht“ nicht unbedingt dem gewonnenen Speicher.
-- **OneDrive-Archiv** → Vollbild → **In Fotos sichern** kopiert die Bilddatei zurück in die Mediathek. Vorhandene Kopien werden nicht dedupliziert. Ein Live Photo wird als Standbild zurückgeholt.
-
-### Kontakte
-
-Die Prüfung läuft lokal nach Freigabe. Gemeinsame E-Mail-Adressen oder normalisierte Telefonnummern sind Hinweise auf mögliche Dubletten. Der Vorschlag zur deutschen Ländervorwahl setzt deutsche Ortsnummern voraus. Prüfe jede Änderung, insbesondere bei ausländischen Nummern und gemeinsam genutzten Anschlüssen.
-
-Über die Detailansicht lassen sich ergänzende Daten aus einer zweiten Karte übernehmen oder aus einer eingefügten Signatur extrahieren. Eine aus der E-Mail-Domain abgeleitete Website ist unbestätigt. Beim Sichern wird die gewählte Karte aktualisiert. Der zweite Eintrag bleibt erhalten. Es gibt keine automatische Personenrecherche.
-
-### Mac für Notizen und Newsletter
-
-1. In Xcode das Ziel **SwipeCleanMac** für den eigenen Mac bauen und starten. Der Helfer benötigt macOS 14 oder neuer. Auf dem Mac müssen Apple Notizen und Apple Mail mit den gewünschten Konten eingerichtet sein.
-2. Beide Geräte im selben vertrauenswürdigen Netzwerk verwenden. Das Mac-Fenster offen lassen. Am iPhone in **Notizen** oder **Newsletter** auf **Mit Mac verbinden** tippen. Lokalen Netzwerkzugriff erlauben und den sechsstelligen Code auf beiden Geräten vergleichen. Nur eigene Verbindungsanfragen bestätigen.
-3. Am iPhone Daten laden und bei der ersten Anfrage die Automation am Mac erlauben. Die Sitzung nutzt Multipeer Connectivity mit erforderlicher Verschlüsselung. Über **Trennen** die Sitzung beenden. Zum erneuten Verbinden auf dem Mac **Bereitstellen** wählen.
-4. Notizen werden als Text übertragen und nach Alter, kurzen Texten, Links, identischen Texten und Stichwörtern gefiltert. Rechts wischen markiert als behalten. Links wischen fordert eine Löschung an. Der Mac prüft die gespeicherte ID und den Änderungszeitpunkt und verlangt eine weitere Bestätigung. Gesperrte oder geteilte Notizen werden übersprungen. Notizen mit Anhängen lassen sich im Helfer nicht löschen. Der manuelle Export über Dateien sichert nur den Text. Der Todoist-Link übergibt den Titel an die installierte Todoist-App.
-5. Die Newsletter-Ansicht gruppiert bis zu 500 Nachrichten aus dem kombinierten Apple-Mail-Posteingang nach Absender. Ausgewertet werden Listenkopfzeilen, Betreff und Absender. Fehlt bei erkannten Kandidaten ein Abmeldeheader, sucht der Mac nach eindeutigen HTML-Abmeldelinks. Übertragen werden Absender, letzter Betreff, Datum, Anzahl und Abmeldeziele. Öffnen eines Links kann bereits eine Abmeldung bewirken. Bei unbekannten Absendern keine Links öffnen. Es werden weder Nachrichten gelöscht noch automatisch Abmeldungen gesendet.
-
-### Optionale KI
-
-Die KI ist anfangs ausgeschaltet. Auf dem privaten Gerät eingegebene Schlüssel liegen im iOS-Schlüsselbund und gehören weder in Git noch in die Build-Konfiguration. Für gemeinsam verteilte Apps einen eigenen abgesicherten Backend-Dienst verwenden.
-
-- **Microsoft** nutzt [Microsoft-Decision-1.1](https://learn.microsoft.com/azure/foundry/foundry-models/how-to/use-foundry-models-microsoft-decision). Benötigt werden Foundry-Host, Deployment-Name und eigener Foundry-Schlüssel.
-- **OpenAI** nutzt [GPT-6 Luna über die Decisions API](https://developers.openai.com/api/docs/guides/decisions) mit eigenem OpenAI-Schlüssel.
-
-Bei einer einzelnen Notiz, einem Newsletter-Betreff oder einem OCR-Text lässt sich eine Einschätzung anfordern. Erst nach Bestätigung gehen Frage und maximal 1800 Zeichen an den gewählten Anbieter. Es erfolgt kein automatischer Anbieterwechsel. API-Nutzung kann Kosten verursachen.
-
-### Lokale Tests
-
-```sh
-node Tests/MacReaderTests.js
-xcrun swiftc SwipeClean/ArchiveIndex.swift Tests/ArchiveIndexTests.swift -o /tmp/SwipeClean-index-tests
-/tmp/SwipeClean-index-tests
-```
-
-Die Tests arbeiten mit synthetischen Daten. Für den Gerätetest zuerst eine entbehrliche, nicht geteilte Testnotiz und eine Testaufnahme verwenden.
+[Anleitung und Tests](docs/Anleitung.md) · [Fehler melden](https://github.com/philiplorenz-code/iphone-cleaner/issues) · [Philip Lorenz](https://me.philiplorenz.com)
