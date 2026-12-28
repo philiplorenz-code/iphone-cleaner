@@ -45,12 +45,12 @@ extension PHAsset {
   }
 }
 
-@MainActor final class Library: ObservableObject {
+@MainActor final class Library: NSObject, ObservableObject, PHPhotoLibraryChangeObserver {
   @Published var sizes = [String: Int64]()
   @Published var assets = [PHAsset]()
   @Published var deck = [PHAsset]()
-  @Published var filter = Filter.all { didSet { rebuild() } }
-  @Published var month = "Alle Monate" { didSet { rebuild() } }
+  @Published var filter = Filter.all { didSet { if oldValue != filter { rebuild() } } }
+  @Published var month = "Alle Monate" { didSet { if oldValue != month { rebuild() } } }
   @Published var months = [String]()
   @Published var access = PHPhotoLibrary.authorizationStatus(for: .readWrite)
   @Published var marks =
@@ -60,11 +60,13 @@ extension PHAsset {
     didSet { UserDefaults.standard.set(try? JSONEncoder().encode(marks), forKey: "marks") }
   }
   @Published var error: String?
-  @Published var busy = false
+  @Published var busy = false {
+    didSet { if !busy && needsReload && !loading { load(force: true) } }
+  }
   @Published var analysis: String?
   @Published var similar = Set<String>()
   @Published var groups = [[String]]()
-  @Published var trip: Date? { didSet { rebuild() } }
+  @Published var trip: Date? { didSet { if oldValue != trip { rebuild() } } }
   @Published var blurry = Set<String>()
   @Published var total = 0
   @Published var scanned = false
@@ -73,46 +75,113 @@ extension PHAsset {
   var pending: [Mark] { marks.filter { $0.choice != .keep && byID[$0.id] != nil } }
   var ordinary: [Mark] { pending.filter { $0.express != true } }
   var deletable: [Mark] { pending.filter { $0.choice == .trash || $0.verified } }
-  func load() {
-    access = PHPhotoLibrary.authorizationStatus(for: .readWrite)
-    guard allowed else {
+  private(set) var cache: AnalysisCache?
+  @Published var revision = 0
+  @Published var loading = false
+  private var observing = false
+  private var fetch: PHFetchResult<PHAsset>?
+  private var refresh: Task<Void, Never>?
+  private var versions = [String: MediaVersion]()
+  private var monthIndex = [String: String]()
+  private(set) var imageCount = 0
+  private(set) var screenshotCount = 0
+  private var needsReload = false
+  private var days = [Int: [PHAsset]]()
+  func memories(on date: Date) -> [PHAsset] {
+    (days[Trip.key(date)] ?? []).filter { Trip.includes($0.creationDate, on: date) }
+  }
+
+  nonisolated func photoLibraryDidChange(_ change: PHChange) {
+    Task { @MainActor in
+      guard self.allowed else { return }
+      if let fetch = self.fetch, change.changeDetails(for: fetch) == nil { return }
+      if self.loading || self.busy { self.needsReload = true } else { self.load(force: true) }
+    }
+  }
+
+  func load(force: Bool = false) {
+    let permission = PHPhotoLibrary.authorizationStatus(for: .readWrite)
+    if !force && access == permission && (loading || fetch != nil) { return }
+    access = permission
+    refresh?.cancel()
+    if !allowed {
+      loading = false
+      fetch = nil
       assets = []
       deck = []
       byID = [:]
+      versions = [:]
+      monthIndex = [:]
+      days = [:]
+      months = []
+      if permission == .denied || permission == .restricted {
+        if cache == nil { cache = AnalysisCache() }
+        resetAnalysis()
+      }
       return
     }
-    let options = PHFetchOptions()
-    options.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: false)]
-    options.predicate = NSPredicate(format: "mediaType == 1 OR mediaType == 2")
-    let result = PHAsset.fetchAssets(with: options)
-    var list = [PHAsset]()
-    var seen = Set<String>()
-    var names = [String]()
-    result.enumerateObjects { item, _, _ in
-      list.append(item)
-      if seen.insert(item.month).inserted { names.append(item.month) }
+    if !observing {
+      PHPhotoLibrary.shared().register(self)
+      observing = true
     }
-    assets = list
-    months = names
-    byID = Dictionary(uniqueKeysWithValues: list.map { ($0.localIdentifier, $0) })
-    if !seen.contains(month) { month = "Alle Monate" }
+    needsReload = false
+    loading = true
+    let needsCache = cache == nil
+    refresh = Task {
+      let snapshot = await Task.detached(priority: .userInitiated) {
+        LibrarySnapshot(openCache: needsCache)
+      }.value
+      guard !Task.isCancelled else { return }
+      if let opened = snapshot.cache { cache = opened }
+      fetch = snapshot.fetch
+      versions = snapshot.versions
+      cache?.reconcile(versions)
+      sizes = cache?.rows.compactMapValues(\.bytes) ?? [:]
+      assets = snapshot.list
+      byID = snapshot.byID
+      months = snapshot.months
+      monthIndex = snapshot.monthIndex
+      days = snapshot.days
+      imageCount = snapshot.imageCount
+      screenshotCount = snapshot.screenshotCount
+      revision += 1
+      if !months.contains(month) { month = "Alle Monate" }
+      restoreGroups()
+      rebuild()
+      loading = false
+      if needsReload && !busy { load(force: true) }
+    }
+  }
+
+  func remember(_ item: PHAsset, _ edit: (inout AnalysisRecord) -> Void) {
+    let id = item.localIdentifier
+    guard let version = versions[id], version == item.versionStamp else { return }
+    cache?.update(id, version: version, edit: edit)
+  }
+
+  func resetAnalysis() {
+    cache?.reconcile([:])
+    revision += 1
+    sizes = [:]
+    restoreGroups()
     rebuild()
   }
   func rebuild() {
     let done = Set(marks.map(\.id))
-    let items = assets.filter { item in
-      if let trip { return Trip.includes(item.creationDate, on: trip) }
-      if month != "Alle Monate" && month != item.month { return false }
-      switch filter {
-      case .all: return true
-      case .photos: return item.mediaType == .image
-      case .live: return item.live
-      case .video: return item.mediaType == .video
-      case .screenshots: return item.mediaSubtypes.contains(.photoScreenshot)
-      case .similar: return similar.contains(item.localIdentifier)
-      case .blurry: return blurry.contains(item.localIdentifier)
+    let items =
+      trip.map { memories(on: $0) }
+      ?? assets.filter { item in
+        if month != "Alle Monate" && month != monthIndex[item.localIdentifier] { return false }
+        switch filter {
+        case .all: return true
+        case .photos: return item.mediaType == .image
+        case .live: return item.live
+        case .video: return item.mediaType == .video
+        case .screenshots: return item.mediaSubtypes.contains(.photoScreenshot)
+        case .similar: return similar.contains(item.localIdentifier)
+        case .blurry: return blurry.contains(item.localIdentifier)
+        }
       }
-    }
     total = items.count
     deck = items.reversed().filter { !done.contains($0.localIdentifier) }
   }
@@ -150,7 +219,7 @@ extension PHAsset {
       }
     }
     guard fetch.count == selection.count else {
-      load()
+      load(force: true)
       error = "Die Mediathek hat sich geändert. Bitte erneut prüfen."
       return
     }
@@ -165,7 +234,7 @@ extension PHAsset {
       prefs.set(
         prefs.integer(forKey: "removedVideoBytes") + Int(removed), forKey: "removedVideoBytes")
       marks.removeAll { ids.contains($0.id) }
-      load()
+      load(force: true)
     } catch { self.error = error.localizedDescription }
   }
 }
@@ -183,6 +252,58 @@ func preview(_ asset: PHAsset, width: CGFloat, network: Bool = true) async -> UI
       if (info?[PHImageResultIsDegradedKey] as? Bool) != true {
         continuation.resume(returning: image)
       }
+    }
+  }
+}
+
+extension PHAsset {
+  var versionStamp: MediaVersion {
+    MediaVersion(
+      modified: modificationDate, width: pixelWidth, height: pixelHeight, duration: duration,
+      type: mediaType.rawValue)
+  }
+}
+
+private struct LibrarySnapshot {
+  let fetch: PHFetchResult<PHAsset>
+  let cache: AnalysisCache?
+  var imageCount = 0
+  var screenshotCount = 0
+  var list = [PHAsset]()
+  var byID = [String: PHAsset]()
+  var versions = [String: MediaVersion]()
+  var months = [String]()
+  var monthIndex = [String: String]()
+  var days = [Int: [PHAsset]]()
+
+  init(openCache: Bool) {
+    cache = openCache ? AnalysisCache() : nil
+    let options = PHFetchOptions()
+    options.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: false)]
+    options.predicate = NSPredicate(format: "mediaType == 1 OR mediaType == 2")
+    fetch = PHAsset.fetchAssets(with: options)
+    let calendar = Calendar.current
+    var names = [DateComponents: String]()
+    for index in 0..<fetch.count {
+      let item = fetch.object(at: index)
+      let id = item.localIdentifier
+      if item.mediaType == .image { imageCount += 1 }
+      if item.mediaSubtypes.contains(.photoScreenshot) { screenshotCount += 1 }
+      list.append(item)
+      byID[id] = item
+      versions[id] = item.versionStamp
+      if let date = item.creationDate {
+        days[Trip.key(date, calendar: calendar), default: []].append(item)
+      }
+      let key =
+        item.creationDate.map { calendar.dateComponents([.year, .month], from: $0) }
+        ?? DateComponents()
+      if names[key] == nil {
+        let label = item.month
+        names[key] = label
+        months.append(label)
+      }
+      monthIndex[id] = names[key]
     }
   }
 }

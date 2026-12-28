@@ -68,6 +68,6 @@ Wähle in Xcode **SwipeClean** als Ziel, richte [dein eigenes Team und deine Bun
 
 ## Was bleibt auf dem Gerät?
 
-Sortierstand und Bilderkennung bleiben lokal. Für OneDrive, Paperless und den Mac-Helfer richtest du die Verbindung selbst ein. Die [optionale KI](docs/Anleitung.md#optionale-ki) ist zunächst ausgeschaltet. Vor jeder Anfrage siehst du den Text, den du an den gewählten Anbieter schickst. Schlüssel gehören in den Geräte-Schlüsselbund.
+Sortierstand und Bilderkennung bleiben lokal. SwipeClean merkt sich [Dateigrößen, Bildmerkmale und Dokumentkategorien](docs/Anleitung.md#lokale-analysen) über Neustarts hinweg. Für OneDrive, Paperless und den Mac-Helfer richtest du die Verbindung selbst ein. Die [optionale KI](docs/Anleitung.md#optionale-ki) ist zunächst ausgeschaltet. Vor jeder Anfrage siehst du den Text, den du an den gewählten Anbieter schickst. Schlüssel gehören in den Geräte-Schlüsselbund.
 
 [Anleitung und Tests](docs/Anleitung.md) · [Fehler melden](https://github.com/philiplorenz-code/iphone-cleaner/issues) · [Philip Lorenz](https://me.philiplorenz.com)

@@ -14,7 +14,7 @@ struct TimeTrip: View {
   private let key = "dailyTrip"
   private let cal = Calendar.current
   var body: some View {
-    let photos = lib.assets.filter { Trip.includes($0.creationDate, on: date) }
+    let photos = lib.memories(on: date)
     let done = Set(lib.marks.map(\.id))
     let years = Dictionary(grouping: photos) { cal.component(.year, from: $0.creationDate!) }
     let count = photos.filter { done.contains($0.localIdentifier) }.count

@@ -29,6 +29,19 @@ private func localBytes(_ item: PHAsset) async -> Int64? {
   return total
 }
 
+extension Library {
+  func measure(_ item: PHAsset) async -> Int64? {
+    let id = item.localIdentifier
+    if let saved = sizes[id] { return saved }
+    let generation = revision
+    guard let bytes = await localBytes(item), bytes > 0, generation == revision, !Task.isCancelled
+    else { return nil }
+    remember(item) { $0.bytes = bytes }
+    sizes[id] = bytes
+    return bytes
+  }
+}
+
 struct Express: View {
   @EnvironmentObject var lib: Library
   @State private var gb = "5"
@@ -72,7 +85,7 @@ struct Express: View {
         Text("Wie viel möchtest du auslagern?")
       } footer: {
         Text(
-          "Zuerst lokale Videos, bei Bedarf auch Fotos. Favoriten, bearbeitete und bereits sortierte Aufnahmen bleiben außen vor. Originalgröße und freier Gerätespeicher können durch iCloud und „Zuletzt gelöscht“ abweichen. Für die Kopie und Prüfung brauchst du temporär freien Platz."
+          "Zuerst Videos, bei Bedarf auch Fotos. Gespeicherte Originalgrößen können auch nach iCloud-Auslagerung sichtbar bleiben. Favoriten, bearbeitete und bereits sortierte Aufnahmen bleiben außen vor. Originalgröße und freier Gerätespeicher können durch iCloud und „Zuletzt gelöscht“ abweichen. Für die Kopie und Prüfung brauchst du temporär freien Platz."
         )
       }
       if !pending.isEmpty {
@@ -133,7 +146,9 @@ struct Express: View {
       .sheet(isPresented: $review) { Review(expressOnly: true) }
       .task(id: run) {
         guard scanning else { return }
+        defer { lib.cache?.flush() }
         let generation = run
+        let revision = lib.revision
         let marked = Set(lib.marks.map(\.id))
         let items = lib.assets.filter { !$0.isFavorite && !marked.contains($0.localIdentifier) }
         var sizes = [String: Int64]()
@@ -144,7 +159,7 @@ struct Express: View {
         for kind in [PHAssetMediaType.video, .image] {
           if kind == .image && bytes >= target { break }
           for item in items where item.mediaType == kind {
-            guard generation == run, !Task.isCancelled else { return }
+            guard revision == lib.revision, generation == run, !Task.isCancelled else { return }
             guard scanning else { break }
             if n % 15 == 0 {
               status = "\(n) geprüft · \(space(bytes))"
@@ -152,17 +167,23 @@ struct Express: View {
             }
             n += 1
             guard item.canPerform(.delete), item.restorableOriginal,
-              let size = await localBytes(item), size > 0
+              let size = await lib.measure(item), size > 0
             else { continue }
             sizes[item.localIdentifier] = size
             bytes += size
           }
         }
-        guard generation == run, !Task.isCancelled else { return }
+        guard revision == lib.revision, generation == run, !Task.isCancelled else { return }
         measured = sizes
-        lib.sizes.merge(sizes) { _, new in new }
+
         status = "\(n) geprüft · \(sizes.count) messbare Originale"
         scanning = false
+      }
+      .onChange(of: lib.revision) { _, _ in
+        scanning = false
+        measured = [:]
+        target = 0
+        status = "Mediathek aktualisiert. Bitte Auswahl neu zusammenstellen."
       }
       .onDisappear { scanning = false }
   }

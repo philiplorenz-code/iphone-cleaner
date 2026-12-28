@@ -14,6 +14,7 @@
 		2BAB3D3971D49A2C0C0ACFAD /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 2763B8EB7C371019AEF20BE9 /* Assets.xcassets */; };
 		514851BD33B243504F6A4B88 /* OneDrive.swift in Sources */ = {isa = PBXBuildFile; fileRef = D67887919FDC81D747522562 /* OneDrive.swift */; };
 		5290AE7049A7952992453ED2 /* ArchiveIndex.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F70F832D300E1BE7B5F9E3B /* ArchiveIndex.swift */; };
+		61D031CA1E2855B28ABCA05A /* AnalysisCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2EFCCA291FF779FDC25F3A8 /* AnalysisCache.swift */; };
 		620BF46325B7278683DA0590 /* Dashboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89077CE7FF2D4E73DDB455D3 /* Dashboard.swift */; };
 		7E10A00955888F2F066135B7 /* Bridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FC286D9843A6C1BE7C2AFA5 /* Bridge.swift */; };
 		85C8F7298FD6C2E509B0CC7D /* Read.js in Resources */ = {isa = PBXBuildFile; fileRef = 4649E7E192EDC4DBF9CCD474 /* Read.js */; };
@@ -49,6 +50,7 @@
 		A31EDA02209476BF5DF59416 /* Library.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Library.swift; sourceTree = "<group>"; };
 		AD7438FC22C477D700BCC289 /* People.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = People.swift; sourceTree = "<group>"; };
 		CA1D5DC84125F2C78DB6931A /* SwipeCleanMac.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SwipeCleanMac.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		D2EFCCA291FF779FDC25F3A8 /* AnalysisCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalysisCache.swift; sourceTree = "<group>"; };
 		D67887919FDC81D747522562 /* OneDrive.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OneDrive.swift; sourceTree = "<group>"; };
 		DD0DB14D1E60EF2C1973925A /* Companion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Companion.swift; sourceTree = "<group>"; };
 		E067C12B31A47C9B19255A7A /* Gallery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Gallery.swift; sourceTree = "<group>"; };
@@ -70,6 +72,7 @@
 		33C094C2F250DC816B226CB2 /* SwipeClean */ = {
 			isa = PBXGroup;
 			children = (
+				D2EFCCA291FF779FDC25F3A8 /* AnalysisCache.swift */,
 				8D62654F69A349423BB90721 /* App.swift */,
 				5F70F832D300E1BE7B5F9E3B /* ArchiveIndex.swift */,
 				2763B8EB7C371019AEF20BE9 /* Assets.xcassets */,
@@ -237,6 +240,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				61D031CA1E2855B28ABCA05A /* AnalysisCache.swift in Sources */,
 				0169E93302E4614108B85D22 /* App.swift in Sources */,
 				5290AE7049A7952992453ED2 /* ArchiveIndex.swift in Sources */,
 				C8F35EC79023E9863D01EA37 /* BestShots.swift in Sources */,
@@ -328,7 +332,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 6;
+				CURRENT_PROJECT_VERSION = 7;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = SwipeClean/Info.plist;
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "SwipeClean zeigt deine Fotos und Videos zum Sortieren an. Gelöscht wird erst nach deiner Bestätigung.";
@@ -339,7 +343,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.2;
+				MARKETING_VERSION = 1.2.1;
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
@@ -374,7 +378,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 6;
+				CURRENT_PROJECT_VERSION = 7;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = SwipeClean/Info.plist;
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "SwipeClean zeigt deine Fotos und Videos zum Sortieren an. Gelöscht wird erst nach deiner Bestätigung.";
@@ -385,7 +389,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.2;
+				MARKETING_VERSION = 1.2.1;
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;

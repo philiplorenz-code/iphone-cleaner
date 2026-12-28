@@ -3,12 +3,17 @@ import PhotosUI
 import SwiftUI
 
 @main struct SwipeCleanApp: App {
+  @Environment(\.scenePhase) private var lifecycle
   @StateObject private var link = Bridge()
   @StateObject private var drive = OneDrive()
   @StateObject private var library = Library()
   var body: some Scene {
     WindowGroup {
       Dashboard().environmentObject(link).environmentObject(library).environmentObject(drive)
+        .task { library.load() }
+        .onChange(of: lifecycle) { _, state in
+          if state == .active { library.load() } else { library.cache?.flush() }
+        }
         .environment(
           \.locale, Locale(identifier: "de_DE"))
     }
@@ -17,7 +22,6 @@ import SwiftUI
 
 struct Home: View {
   @EnvironmentObject var lib: Library
-  @Environment(\.scenePhase) var phase
   @Environment(\.dismiss) var dismiss
   @State private var review = false
   @State private var history = [String]()
@@ -143,8 +147,6 @@ struct Home: View {
       history.removeAll { !new.contains($0) }
       if new.count == old.count + 1, let id = new.last { history.append(id) }
     }
-    .onAppear { lib.load() }
-    .onChange(of: phase) { _, state in if state == .active && !lib.busy { lib.load() } }
     .sheet(isPresented: $review) { Review() }
   }
 }
@@ -238,10 +240,10 @@ struct Card: View {
       failed = false
       image = await preview(asset, width: 1800)
       failed = image == nil
-      if asset.mediaSubtypes.contains(.photoScreenshot), let image,
-        let result = try? await Recognition.extract(image)
+      if !Task.isCancelled, asset.mediaSubtypes.contains(.photoScreenshot), let image,
+        let hint = await lib.classify(asset, image: image)
       {
-        category = result.tag == "Text" ? "Text lesen" : result.tag
+        category = hint.tag == "Text" ? "Text lesen" : hint.tag
       }
     }
     .onDisappear { player?.pause() }

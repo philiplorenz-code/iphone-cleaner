@@ -46,6 +46,14 @@ Zur Kontrolle lädt SwipeClean jede Datei erneut herunter und vergleicht die SHA
 
 Öffne **OneDrive-Archiv** im Dashboard oder **OneDrive-Archiv ansehen** in der Auswahl. Die Galerie zeigt Fotos und Videovorschauen aus dem SwipeClean-App-Ordner und seinen Unterordnern über WLAN. Tippe auf eine Vorschau und wische seitlich. Zum Abspielen eines Videos sichere es in Fotos.
 
+### Lokale Analysen
+
+Ab Version 1.2.1 teilen sich **Große Videos & Speicher** und **Speicher-Express** die gemessenen Originalgrößen. Best Shot speichert Merkmale für Ähnlichkeit und Schärfe. Der Dokumentenscan merkt sich Kategorie und Dokumentstatus, auch für Bilder ohne Treffer. Der Scanner liest den Volltext beim Öffnen neu. Die lokale Datenbank enthält weder Bildkopien noch OCR-Volltexte und ist vom Gerätebackup ausgeschlossen.
+
+Beim ersten Durchlauf nach dem Update müssen die Werte einmal ermittelt werden. Danach verwendet die App vorhandene Ergebnisse und prüft neue oder bearbeitete Aufnahmen. Fehlende Messwerte werden beim nächsten Scan erneut versucht. Ein gespeicherter Wert sagt nichts darüber aus, ob iCloud das Original gerade auf dem Gerät vorhält.
+
+Unter **Große Videos & Speicher → Lokale Analysen → Analysen zurücksetzen** kannst du die gespeicherten Werte löschen. Fotos, Entscheidungen und Archivnachweise bleiben erhalten. Die geöffnete Speicheransicht beginnt anschließend wieder mit der Videomessung.
+
 ### Speicher-Express
 
 1. Wähle 1, 5, 10 GB oder ein eigenes Ziel in GB und tippe auf **Stapel zusammenstellen**. Die App misst zuerst lokale Videos, bei Bedarf auch Fotos. Sie überspringt Favoriten, bereits sortierte Aufnahmen, nicht löschbare Objekte und komplexe Dateisätze wie bearbeitete Fotos. Messungen großer Mediatheken können dauern. Bei einem Stopp kannst du mit den bisherigen Ergebnissen arbeiten.
@@ -115,6 +123,8 @@ Bei einer einzelnen Notiz, einem Newsletter-Betreff oder einem OCR-Text lässt s
 
 ```sh
 node Tests/MacReaderTests.js
+xcrun swiftc SwipeClean/AnalysisCache.swift Tests/AnalysisCacheTests.swift -o /tmp/SwipeClean-cache-tests
+/tmp/SwipeClean-cache-tests
 xcrun swiftc SwipeClean/Tools.swift Tests/ToolsTests.swift -o /tmp/SwipeClean-tools-tests
 /tmp/SwipeClean-tools-tests
 xcrun swiftc SwipeClean/ArchiveIndex.swift Tests/ArchiveIndexTests.swift -o /tmp/SwipeClean-index-tests

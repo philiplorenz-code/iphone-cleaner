@@ -6,7 +6,6 @@ import Vision
 struct Dashboard: View {
   @EnvironmentObject var lib: Library
   @State var photos = false
-  @Environment(\.scenePhase) var phase
   @State var route = Filter.all
   var body: some View {
     NavigationStack {
@@ -18,7 +17,11 @@ struct Dashboard: View {
           } label: {
             VStack(alignment: .leading, spacing: 12) {
               Label("Mediathek", systemImage: "photo.stack.fill").font(.headline)
-              Text(lib.allowed ? "\(lib.assets.count) Aufnahmen" : "Fotos sortieren").font(
+              Text(
+                lib.loading && lib.assets.isEmpty
+                  ? "Lade Mediathek …"
+                  : lib.allowed ? "\(lib.assets.count) Aufnahmen" : "Fotos sortieren"
+              ).font(
                 .largeTitle.bold())
               HStack {
                 Text("\(lib.ordinary.count) vorgemerkt")
@@ -101,10 +104,7 @@ struct Dashboard: View {
             lib.filter = route
           }
         }
-        .onAppear { lib.load() }
-        .onChange(of: phase) { _, state in
-          if state == .active && !photos && !lib.busy { lib.load() }
-        }
+
     }
   }
 }
@@ -113,7 +113,9 @@ struct MediaAccess<Content: View>: View {
   @EnvironmentObject var lib: Library
   @ViewBuilder let content: () -> Content
   var body: some View {
-    if lib.allowed {
+    if lib.loading && lib.assets.isEmpty {
+      ProgressView("Mediathek laden …")
+    } else if lib.allowed {
       content()
     } else {
       ContentUnavailableView {
@@ -160,14 +162,18 @@ struct Storage: View {
   @State var rows = [PHAsset]()
   @State var count = 0
   @State var review = false
+  @State private var reset = false
+  @State private var completedRevision = -1
+  @State private var videoTotal: Int64 = 0
+  @State private var free: Int64?
   @AppStorage("removedVideoBytes") var removed = 0
   var body: some View {
     List {
       Section("Mediathek") {
-        LabeledContent("Fotos", value: String(lib.assets.filter { $0.mediaType == .image }.count))
+        LabeledContent("Fotos", value: String(lib.imageCount))
         LabeledContent(
           "Screenshots",
-          value: String(lib.assets.filter { $0.mediaSubtypes.contains(.photoScreenshot) }.count))
+          value: String(lib.screenshotCount))
         LabeledContent(
           "Bestätigt entfernt", value: String(UserDefaults.standard.integer(forKey: "removedTotal"))
         )
@@ -175,10 +181,26 @@ struct Storage: View {
           "Geprüfte Archivdateien",
           value: space(Int64(UserDefaults.standard.integer(forKey: "uploadedSize"))))
       }
-      Section("Lokale Videodateien") {
+      Section("Lokale Analysen") {
+        LabeledContent("Gespeicherte Größen", value: String(lib.sizes.count))
+        if lib.cache?.failed == true {
+          Text("Speichern fehlgeschlagen. Prüfe den freien Speicher.").foregroundStyle(.orange)
+        }
+        Button("Analysen zurücksetzen", role: .destructive) { reset = true }
+          .confirmationDialog(
+            "Größen, Bildmerkmale und Kategorien löschen? Deine Fotos und Entscheidungen bleiben erhalten.",
+            isPresented: $reset, titleVisibility: .visible
+          ) {
+            Button("Zurücksetzen", role: .destructive) { lib.resetAnalysis() }
+          }
+        Text(
+          "Unveränderte Originalgrößen bleiben gespeichert. Die lokale Verfügbarkeit kann sich durch iCloud ändern."
+        ).font(.caption)
+      }
+      Section("Video-Originale") {
         LabeledContent(
           "Gemessene Größe",
-          value: space(rows.reduce(0) { $0 + (lib.sizes[$1.localIdentifier] ?? 0) }))
+          value: space(videoTotal))
         LabeledContent(
           "Zur Löschung bereit",
           value: space(
@@ -189,11 +211,7 @@ struct Storage: View {
         Text(
           "Nur gemessene Originale. iCloud und „Zuletzt gelöscht“ beeinflussen den tatsächlich freien Speicher."
         ).font(.footnote)
-        if let values = try? URL(fileURLWithPath: NSHomeDirectory()).resourceValues(forKeys: [
-          .volumeAvailableCapacityKey
-        ]), let available = values.volumeAvailableCapacity {
-          LabeledContent("Auf dem Gerät frei", value: space(Int64(available)))
-        }
+        if let free { LabeledContent("Auf dem Gerät frei", value: space(free)) }
         Button("Auswahl prüfen (\(lib.ordinary.count))") { review = true }
       }
       Section("\(count) von \(rows.count) geprüft") {
@@ -216,21 +234,35 @@ struct Storage: View {
       }
     }.navigationTitle("Speicher")
       .sheet(isPresented: $review) { Review() }
-      .task(id: lib.assets.count) {
-        rows = lib.assets.filter { $0.mediaType == .video }
-        count = 0
-        for item in rows {
-          if Task.isCancelled { return }
-          if lib.sizes[item.localIdentifier] == nil {
-            lib.sizes[item.localIdentifier] = await videoSize(item)
-          }
+      .task(id: lib.revision) {
+        let generation = lib.revision
+        free = await Task.detached {
+          let info = try? URL(fileURLWithPath: NSHomeDirectory()).resourceValues(forKeys: [
+            .volumeAvailableCapacityKey
+          ])
+          return info?.volumeAvailableCapacity.map { Int64($0) }
+        }.value
+        guard !Task.isCancelled, completedRevision != generation else { return }
+        let videos = lib.assets.filter { $0.mediaType == .video }
+        let missing = videos.filter { lib.sizes[$0.localIdentifier] == nil }
+        count = videos.count - missing.count
+        videoTotal = videos.reduce(0) { $0 + (lib.sizes[$1.localIdentifier] ?? 0) }
+        rows = videos
+        defer { lib.cache?.flush() }
+        for item in missing {
+          guard !Task.isCancelled, generation == lib.revision else { return }
+          let size = await lib.measure(item)
+          guard !Task.isCancelled, generation == lib.revision else { return }
+          videoTotal += size ?? 0
           count += 1
-          if count % 30 == 0 || count == rows.count {
-            rows.sort {
-              (lib.sizes[$0.localIdentifier] ?? 0) > (lib.sizes[$1.localIdentifier] ?? 0)
-            }
-          }
         }
+        let sizes = lib.sizes
+        let sorted = await Task.detached {
+          videos.sorted { (sizes[$0.localIdentifier] ?? 0) > (sizes[$1.localIdentifier] ?? 0) }
+        }.value
+        guard !Task.isCancelled, generation == lib.revision else { return }
+        rows = sorted
+        completedRevision = generation
       }
   }
 }
@@ -289,18 +321,24 @@ struct Documents: View {
             return
           }
           active = true
-          let items = lib.assets.filter { $0.mediaType == .image }
+          let generation = lib.revision
+          let items = lib.assets.filter {
+            $0.mediaType == .image && lib.cache?.rows[$0.localIdentifier]?.hint == nil
+          }
           scan = Task {
-            defer { active = false }
-            for item in items.dropFirst(checked) {
-              if Task.isCancelled { return }
-              if let image = await preview(item, width: 1100, network: false),
-                let found = try? await Recognition.extract(image), found.document
-              {
-                results.append(item)
-                tags[item.localIdentifier] = found.tag
+            defer {
+              lib.cache?.flush()
+              active = false
+            }
+            for item in items {
+              guard !Task.isCancelled, generation == lib.revision else { return }
+              if let hint = await lib.classify(item), generation == lib.revision {
+                checked += 1
+                if hint.document {
+                  results.append(item)
+                  tags[item.localIdentifier] = hint.tag
+                }
               }
-              checked += 1
             }
           }
         }
@@ -320,6 +358,18 @@ struct Documents: View {
         }
       }
     }.navigationTitle("Dokumente").onDisappear { scan?.cancel() }
+      .task(id: lib.revision) {
+        var labels = [String: String]()
+        var n = 0
+        results = lib.assets.filter { item in
+          guard let hint = lib.cache?.rows[item.localIdentifier]?.hint else { return false }
+          n += 1
+          if hint.document { labels[item.localIdentifier] = hint.tag }
+          return hint.document
+        }
+        tags = labels
+        checked = n
+      }
   }
 }
 struct Reader: View {
