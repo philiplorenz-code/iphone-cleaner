@@ -10,7 +10,7 @@ import SwiftUI
   @StateObject private var library = Library()
   var body: some Scene {
     WindowGroup {
-      Dashboard().environmentObject(link).environmentObject(library).environmentObject(drive)
+      SwipeTabs().environmentObject(link).environmentObject(library).environmentObject(drive)
         .environmentObject(backup)
         .task {
           library.load()

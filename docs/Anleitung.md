@@ -2,6 +2,17 @@
 
 [Zurück zur Projektübersicht](../README.md)
 
+## Heute, Suche und Mehr
+
+Seit Version 1.5 startet SwipeClean mit dem Tagesfokus (Entwurf U3). **Heute** zeigt die größte Vorschlagsgruppe. Über **Mehr** erreichst du das bisherige Dashboard. Die folgenden Analysen und Statistiken bleiben auf dem Gerät und sind Teil der optionalen verschlüsselten App-Sicherung. Die App sendet dafür keine Telemetrie.
+
+1. **Persönlicher KI-Cleaner.** Sortiere über **Fotos sortieren**. Medienart, bereits erkannte Motive und Dokumenttypen fließen bei neuen Entscheidungen in ein lokales statistisches Modell ein. Ab acht Entscheidungen je Merkmal und einem Modellwert von mindestens 65 % erscheinen Vorschläge zum Archivieren oder Löschen. Der Prozentwert ist eine Schätzung. Das Zahnrad führt zu den Lernoptionen. Aufnahmen werden erst nach deiner Prüfung gelöscht.
+2. **Dokumenten-Inbox.** Starte **Lokale Bilder prüfen**, filtere nach Kategorie und öffne einen Treffer. Markiere ihn als erledigt oder bestätige den PDF-Versand. „Gesendet“ bedeutet, dass Paperless eine Auftrags-ID geliefert hat. Prüfe den fertigen Import dort. Öffne einen Eintrag nur dann erneut zum Versand, wenn du eine zweite Übertragung möchtest. Eine bearbeitete Aufnahme wird neu bewertet.
+3. **Videos verkleinern.** Wähle eine lokale Videodatei, 1080p HEVC oder 720p und **Vorschau erstellen**. Prüfe Bild und Ton, dann speichere die kleinere Kopie in Fotos. Bearbeitete Videos ohne lokale Quelldatei werden nicht unterstützt. Beide Versionen belegen zusammen zunächst mehr Speicher. Es erfolgt kein automatischer Upload oder Austausch des Originals.
+4. **Suche.** Tippe auf **Lokale Fotos indexieren**. Apple Vision ermittelt Motive aus lokalen Vorschauen. Der Scan lässt sich anhalten und fortsetzen. Probiere „Auto“, „Hund am Strand“ oder „Rechnung“. Die Suche verknüpft Motivbegriffe und Synonyme, ergänzt durch ein deutsches Wortmodell, sofern verfügbar. Sie erkennt weder Besitzverhältnisse noch beliebige freie Beschreibungen. Dokumenttypen kommen aus der Inbox. Setze den Index über **Mehr → Große Videos & Speicher → Lokale Analysen** zurück.
+5. **Cleanup Wrapped.** Wähle einen Monat oder ein Jahr. Die Rückschau zählt ab Version 1.5 noch vorhandene Behalten-Markierungen, bestätigte Entfernungen, archivierte Aufnahmen, angenommene PDF-Aufträge und gespeicherte Videokopien. Die Gesamtzähler für Entfernen und Uploadvolumen reichen weiter zurück. Fehler beim Export, Speichern von Videos oder PDF-Versand werden lokal gezählt.
+6. **Backup-Dashboard.** Das Datum des lokalen Zurücklesens sagt nichts über den Abschluss der iCloud-Synchronisierung aus. Nach sieben Tagen erscheint ein Hinweis. Prüfe die Datei zusätzlich in iCloud Drive. Der OneDrive-Bereich lädt die Zuordnung zum angemeldeten Archiv und zeigt lokale Nachweise. Für aktuelle Zahlen öffne **Bestand und Prüfsummen prüfen** und starte eine Bestandsprüfung. Fehlende Nachweise können auch durch einen Gerätewechsel oder eingeschränkten Fotozugriff entstehen.
+
 ## Erste Runde
 
 1. Gib zum Ausprobieren ein paar entbehrliche Fotos frei. Weitere Aufnahmen kannst du später in den iOS-Einstellungen freigeben.
@@ -161,6 +172,8 @@ Bei einer einzelnen Notiz, einem Newsletter-Betreff oder einem OCR-Text lässt s
 
 ```sh
 node Tests/MacReaderTests.js
+xcrun swiftc SwipeClean/Insights.swift Tests/InsightsTests.swift -o /tmp/SwipeClean-insights-tests
+/tmp/SwipeClean-insights-tests
 xcrun swiftc SwipeClean/BackupFile.swift Tests/BackupFileTests.swift -o /tmp/SwipeClean-backup-tests
 /tmp/SwipeClean-backup-tests
 xcrun swiftc SwipeClean/ContactPair.swift Tests/ContactPairTests.swift -o /tmp/SwipeClean-contact-tests

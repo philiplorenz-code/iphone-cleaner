@@ -58,6 +58,7 @@ struct BackupState: Codable {
   let ledgers: [String: ArchiveLedger]
   let analysis: [String: AnalysisRecord]
   let reminders: [String]
+  var insights: Insights? = nil
   static let flags = ["wifiOnly", "powerOnly", "personalHints"]
   static let numeric = ["removedTotal", "removedVideoBytes", "uploadedSize"]
   static let providers = ["OpenAI", "Microsoft", "Paperless"]
@@ -89,7 +90,7 @@ struct BackupState: Codable {
       analysis: library.cache?.rows ?? [:],
       reminders: notifications.map(\.identifier).filter {
         ["dailyTrip", "weeklyClean"].contains($0)
-      })
+      }, insights: Insights.load())
   }
 
   static let directory = URL.applicationSupportDirectory.appendingPathComponent("ArchiveLedger")
@@ -113,7 +114,8 @@ struct BackupState: Codable {
     guard Set(marks.map(\.id)).count == marks.count,
       counters["recordingDays"].map({ (1...3650).contains($0) }) == true,
       counters.values.allSatisfy({ (0...Int.max / 4).contains($0) }),
-      learning.counts.count < 1000,
+      learning.counts.count < 10000,
+      insights?.valid != false,
       learning.counts.values.allSatisfy({
         $0.count <= 3 && $0.values.allSatisfy({ (0...100_000_000).contains($0) })
       }),
@@ -135,6 +137,11 @@ struct BackupState: Codable {
       guard Self.validName(name) else { throw BackupError.invalid }
       if let newer = current[name] {
         ledger.known.merge(newer.known) { _, local in local }
+        if let localDate = newer.checked, localDate > (ledger.checked ?? .distantPast) {
+          ledger.missing = newer.missing
+          ledger.warnings = newer.warnings
+          ledger.observed = newer.observed
+        }
         ledger.checked = [ledger.checked, newer.checked].compactMap { $0 }.max()
         ledger.full = [ledger.full, newer.full].compactMap { $0 }.max()
       }
@@ -187,6 +194,7 @@ struct BackupState: Codable {
     prefs.set(senders, forKey: "senderFirstSeen")
     prefs.set(mailDate, forKey: "mailSnapshot")
     prefs.set(try JSONEncoder().encode(learning), forKey: "pastChoices")
+    insights?.save()
     library.historyModel = learning
     library.marks = marks.compactMap { original in
       if original.choice == .keep { return original }

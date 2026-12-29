@@ -14,6 +14,7 @@ import Foundation
       }
       cache.update("id0", version: v) {
         $0.features = VisualFeatures(signature: .max, sharpness: 1234)
+        $0.subjects = ["beach", "dog"]
         $0.hint = DocumentHint(tag: "Text", document: false)
       }
       cache.flush()
@@ -26,12 +27,14 @@ import Foundation
       precondition(cache.rows.count == 1)
       precondition(cache.rows["id0"]?.bytes == 6_000_000_000)
       precondition(cache.rows["id0"]?.features?.signature == UInt64.max)
+      precondition(cache.rows["id0"]?.subjects == ["beach", "dog"])
       precondition(cache.rows["id0"]?.hint?.document == false)
       cache.update("id0", version: edit) { $0.bytes = 1 }
       cache.flush()
     }
     let reopened = AnalysisCache(directory: dir)
     precondition(reopened.rows.count == 1 && reopened.rows["id0"]?.features == nil)
+    precondition(reopened.rows["id0"]?.subjects == nil)
     reopened.reconcile([:])
     precondition(AnalysisCache(directory: dir).rows.isEmpty)
     print("Cache persistence, batching, edits, removal and reset passed")

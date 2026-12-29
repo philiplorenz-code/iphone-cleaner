@@ -4,6 +4,22 @@
 
 [Auf dem iPhone installieren](docs/Anleitung.md#auf-dem-iphone-installieren) · [OneDrive einrichten](docs/Anleitung.md#onedrive-für-private-microsoft-konten) · [Wie die App entstanden ist](https://me.philiplorenz.com/projekte/swipeclean)
 
+## Was lohnt sich heute?
+
+<img src="docs/heute.png" width="220" align="right" alt="Heute im iPhone-Simulator mit sechs Archivvorschlägen aus Beispieldaten">
+
+Du hast zuletzt fast alle Screenshots archiviert? Der **persönliche KI-Cleaner** lernt aus deinen Entscheidungen und schlägt dir passende Aufnahmen vor. Du prüfst jedes Bild selbst.
+
+- **Suche** findet Motive wie „Hund am Strand“ lokal auf dem iPhone. Starte dafür einmal die Indexierung.
+- **Dokumenten-Inbox** sortiert erkannte Belege nach Kategorie und Bearbeitungsstand. Auf Wunsch sendest du ein PDF an Paperless.
+- **Videos verkleinern** zeigt vor dem Speichern, wie viel kleiner die Kopie wird. Das Original bleibt erhalten.
+- **Cleanup Wrapped** zählt deine Aktionen pro Monat und Jahr.
+- **Backup-Dashboard** zeigt den Stand der App-Sicherung und der OneDrive-Prüfung getrennt.
+
+[Die sechs Funktionen ausprobieren](docs/Anleitung.md#heute-suche-und-mehr)
+
+<br clear="right">
+
 ## Was kann diese Woche weg?
 
 Ein langes Video ansehen, nur um herauszufinden, was darin passiert? **Highlights** zeigt dir eine Reihe von Szenen. Tippe auf eine davon und das Video startet an dieser Stelle.
@@ -72,7 +88,7 @@ cd iphone-cleaner
 open SwipeClean.xcodeproj
 ```
 
-Wähle in Xcode **SwipeClean** als Ziel, richte [dein eigenes Team und deine Bundle-ID](docs/Anleitung.md#auf-dem-iphone-installieren) ein und starte mit **⌘R**. Für die erste Runde genügen ein paar Testfotos.
+Wähle in Xcode **SwipeClean** als Ziel, richte [dein eigenes Team und deine Bundle-ID](docs/Anleitung.md#auf-dem-iphone-installieren) ein und starte mit **⌘R**. Für die erste Runde genügen ein paar Testfotos. Nach dem Start erscheint **Heute**. Mit **⌘.** stoppst du den Lauf. Für Beiträge bitte die [lokalen Tests](docs/Anleitung.md#lokale-tests) ausführen und Änderungen an SwiftUI im Simulator prüfen. Das Repository hat keinen GitHub-Actions-Workflow.
 
 ## Was bleibt auf dem Gerät?
 

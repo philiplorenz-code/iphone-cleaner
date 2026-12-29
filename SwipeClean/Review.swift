@@ -282,6 +282,7 @@ struct Review: View {
         try ArchiveLedger.record(
           root: root, assetID: mark.id, copies: copies, hashes: hashes,
           names: resources.map(\.originalFilename))
+        Insights.log { $0.uploaded += 1 }
         if let i = lib.marks.firstIndex(where: { $0.id == mark.id }) {
           lib.marks[i].copies = copies
           lib.marks[i].hashes = hashes.sorted()

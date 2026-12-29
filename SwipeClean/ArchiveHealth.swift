@@ -5,6 +5,9 @@ struct ArchiveLedger: Codable {
   var known = [String: ArchiveReceipt]()
   var checked: Date?
   var full: Date?
+  var missing: Int?
+  var warnings: Int?
+  var observed: Int?
   static func url(_ root: String) throws -> URL {
     var dir = URL.applicationSupportDirectory.appendingPathComponent("ArchiveLedger")
     try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
@@ -186,6 +189,9 @@ struct ArchiveHealth: View {
           warnings.append("Für \(unknown) Dateien fehlt eine Referenz-Prüfsumme.")
         }
         if full && verified > 0 && warnings.isEmpty { baseline.full = Date() }
+        baseline.missing = baseline.known.keys.filter { inventory.files[$0] == nil }.count
+        baseline.warnings = warnings.count
+        baseline.observed = inventory.files.count
         baseline.checked = Date()
         try baseline.save(inventory.root)
         ledger = baseline

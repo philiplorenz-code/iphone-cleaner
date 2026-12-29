@@ -38,6 +38,8 @@ struct Mark: Codable {
   var copies: [CloudCopy]?
   var inbox: Bool?
   var training: String?
+  var signals: [String]?
+  var decided: Date?
 }
 extension PHAsset {
   var live: Bool { mediaSubtypes.contains(.photoLive) }
@@ -272,6 +274,7 @@ extension PHAsset {
       prefs.set(prefs.integer(forKey: "removedTotal") + ids.count, forKey: "removedTotal")
       prefs.set(
         prefs.integer(forKey: "removedVideoBytes") + Int(removed), forKey: "removedVideoBytes")
+      Insights.log { $0.removed += ids.count }
       commitLearning(selection)
       marks.removeAll { ids.contains($0.id) }
       load(force: true)

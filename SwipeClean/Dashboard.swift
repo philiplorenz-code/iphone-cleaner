@@ -71,7 +71,7 @@ struct Dashboard: View {
           NavigationLink {
             MediaAccess { Documents() }
           } label: {
-            Label("Dokumente & Paperless", systemImage: "doc.text.viewfinder")
+            Label("Dokumenten-Inbox", systemImage: "doc.text.viewfinder")
           }
           NavigationLink {
             MediaAccess { Storage() }
@@ -329,6 +329,9 @@ struct Recognition {
 }
 struct Documents: View {
   @EnvironmentObject var lib: Library
+  @AppStorage(Insights.key) var saved = Data()
+  @State var category = "Alle"
+  @State var bucket = "Offen"
   @State var results = [PHAsset]()
   @State var checked = 0
   @State var active = false
@@ -369,17 +372,34 @@ struct Documents: View {
           "Lokale Texterkennung. Für iCloud-Fotos kannst du auch im Fotostapel einzeln den Scanner öffnen."
         ).font(.footnote)
       }
-      ForEach(results, id: \.localIdentifier) { item in
+      Picker("Status", selection: $bucket) {
+        ForEach(["Offen", "Gesendet", "Erledigt"], id: \.self) { Text($0) }
+      }.pickerStyle(.segmented)
+      Picker("Kategorie", selection: $category) {
+        ForEach(["Alle"] + Set(tags.values).sorted(), id: \.self) { Text($0) }
+      }
+      let states = Insights.decode(saved).inbox
+      let visible = results.filter {
+        (states[$0.documentKey] ?? "Offen") == bucket
+          && (category == "Alle" || tags[$0.localIdentifier] == category)
+      }
+      if visible.isEmpty && !active {
+        Text("Keine Dokumente in dieser Auswahl.").foregroundStyle(.secondary)
+      }
+      ForEach(visible, id: \.localIdentifier) { item in
         NavigationLink {
           Reader(item: item)
         } label: {
           HStack {
             Thumb(asset: item)
-            Text(tags[item.localIdentifier] ?? item.month)
+            VStack(alignment: .leading) {
+              Text(tags[item.localIdentifier] ?? "Dokument")
+              Text(item.month).font(.caption).foregroundStyle(.secondary)
+            }
           }
         }
       }
-    }.navigationTitle("Dokumente").onDisappear { scan?.cancel() }
+    }.navigationTitle("Dokumenten-Inbox").onDisappear { scan?.cancel() }
       .task(id: lib.revision) {
         var labels = [String: String]()
         var n = 0
@@ -395,6 +415,16 @@ struct Documents: View {
   }
 }
 struct Reader: View {
+  @AppStorage(Insights.key) var saved = Data()
+  var stage: String { Insights.decode(saved).inbox[item.documentKey] ?? "Offen" }
+  func setStage(_ value: String) {
+    var state = Insights.load()
+    state.inbox[item.documentKey] = value
+    if value == "Gesendet" {
+      state.months[Activity.month(Date()), default: Activity()].documents += 1
+    }
+    state.save()
+  }
   let item: PHAsset
   @State var image: UIImage?
   @State var found: Recognition?
@@ -414,7 +444,13 @@ struct Reader: View {
       }
       if !status.isEmpty { Text(status) }
       Button("Als PDF an Paperless senden", systemImage: "paperplane") { confirm = true }.disabled(
-        image == nil || sending)
+        image == nil || sending || stage != "Offen")
+      if stage == "Gesendet" {
+        Text("Paperless hat den Auftrag angenommen. Der Import kann noch ausstehen.")
+      }
+      Button(stage == "Offen" ? "Als erledigt markieren" : "Wieder öffnen") {
+        setStage(stage == "Offen" ? "Erledigt" : "Offen")
+      }.disabled(sending)
     }.navigationTitle("Bild prüfen").task {
       guard let loaded = await preview(item, width: 3200) else {
         status = "Bild nicht verfügbar."
@@ -460,7 +496,11 @@ struct Reader: View {
         header: "Authorization", body: body, mime: "multipart/form-data; boundary=" + b)
       guard let id = try? JSONDecoder().decode(String.self, from: data), UUID(uuidString: id) != nil
       else { throw DriveError("Paperless hat keine Auftrags-ID zurückgegeben.") }
+      setStage("Gesendet")
       status = "Zur Verarbeitung angenommen · " + id
-    } catch { status = error.localizedDescription }
+    } catch {
+      Insights.log { $0.failures += 1 }
+      status = error.localizedDescription
+    }
   }
 }
