@@ -16,6 +16,8 @@
 		<string>_swipe-clean._tcp</string>
 		<string>_swipe-clean._udp</string>
 	</array>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Schütze verschlüsselte Sicherungen und gespeicherte Anmeldedaten.</string>
 	<key>NSContactsUsageDescription</key>
 	<string>Prüfe Kontakte auf Lücken und Duplikate und bestätige Änderungen.</string>
 	<key>NSLocalNetworkUsageDescription</key>

@@ -4,16 +4,37 @@ import SwiftUI
 
 @main struct SwipeCleanApp: App {
   @Environment(\.scenePhase) private var lifecycle
+  @StateObject private var backup = BackupManager()
   @StateObject private var link = Bridge()
   @StateObject private var drive = OneDrive()
   @StateObject private var library = Library()
   var body: some Scene {
     WindowGroup {
       Dashboard().environmentObject(link).environmentObject(library).environmentObject(drive)
-        .task { library.load() }
+        .environmentObject(backup)
+        .task {
+          library.load()
+          backup.schedule(library: library, drive: drive, foreground: true)
+        }
+        .onReceive(
+          NotificationCenter.default.publisher(
+            for: UserDefaults.didChangeNotification, object: UserDefaults.standard
+          ).receive(on: DispatchQueue.main)
+        ) { _ in
+          backup.schedule(library: library, drive: drive)
+        }
+        .onReceive(
+          NotificationCenter.default.publisher(for: .backupChanged).receive(on: DispatchQueue.main)
+        ) { _ in backup.schedule(library: library, drive: drive) }
         .onChange(of: link.mail) { _, rows in MailHistory.observed(rows) }
         .onChange(of: lifecycle) { _, state in
-          if state == .active { library.load() } else { library.cache?.flush() }
+          if state == .active {
+            library.load()
+            backup.schedule(library: library, drive: drive, foreground: true)
+          } else {
+            library.cache?.flush()
+          }
+          if state == .background { backup.leaving(library, drive: drive) }
         }
         .environment(
           \.locale, Locale(identifier: "de_DE"))

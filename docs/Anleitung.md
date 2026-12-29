@@ -24,9 +24,22 @@ Du brauchst einen Mac mit Xcode, ein iPhone mit iOS 17 oder neuer und zum Signie
    ```
 2. Öffne `SwipeClean.xcodeproj`. Melde dich in Xcode unter **Settings → Accounts** an und prüfe unter **Signing & Capabilities** dein Team.
 3. Kopple das iPhone per USB, aktiviere den Entwicklermodus und wähle es in Xcode als Ziel. Starte die App mit ⌘R. Vertraue dem Entwicklerprofil bei Bedarf unter **Einstellungen → Allgemein → VPN und Geräteverwaltung**.
-4. Für spätere Updates kann Xcode ein gekoppeltes Gerät im selben Netzwerk erreichen. Verwende weiterhin dasselbe Team und dieselbe Bundle-ID. Wenn du die App entfernst, geht der lokale Sortierstand verloren.
+4. Für spätere Updates kann Xcode ein gekoppeltes Gerät im selben Netzwerk erreichen. Verwende weiterhin dasselbe Team und dieselbe Bundle-ID. Erstelle vor dem Entfernen ein [App-Backup](#app-backup-in-icloud-drive), um den lokalen Sortierstand wiederherstellen zu können.
 
 Bei kostenloser Signierung läuft das Profil nach sieben Tagen ab. Baue und installiere die App vor Ablauf erneut über Xcode.
+
+## App-Backup in iCloud Drive
+
+Ab Version 1.4 kannst du den Stand von SwipeClean nach einer Neuinstallation auf demselben iPhone zurückholen. Die Sicherung enthält Einstellungen, Sortierentscheidungen, Lernverlauf, Analysewerte, Archivnachweise, gespeicherte API-Schlüssel und das OneDrive-Aktualisierungstoken. Fotos, Videos, Kontakte, Notiztexte und die App selbst sind nicht enthalten. Auf einem anderen Gerät können die Kennungen der Aufnahmen abweichen.
+
+1. Öffne **Zahnrad → App-Backup & Wiederherstellung → Sicherung einrichten** und bestätige deine Identität am iPhone.
+2. Speichere den Wiederherstellungscode separat im Passwortmanager. Wer Datei und Code hat, kann auch die Zugangsdaten lesen. Der Schlüsselbund kann den Code später anbieten. Ohne passenden Code lässt sich das Backup nicht entschlüsseln.
+3. Bestätige **Code separat gesichert**. Tippe auf **Ordner in Dateien auswählen** und erstelle unter **iCloud Drive** einen privaten Ordner namens **SwipeClean**. Ein Ordner unter „Auf meinem iPhone“ wird nicht mit iCloud Drive synchronisiert.
+4. Die erste Sicherung startet sofort. Danach schreibt SwipeClean bei Änderungen während der Nutzung abwechselnd in zwei mit AES-256-GCM verschlüsselte Dateien. Beim Verlassen versucht die App ebenfalls zu sichern. Vorhandene Dateien bleiben beim Deaktivieren der Automatik erhalten.
+
+**Vor dem Löschen** tippe auf **Jetzt sichern**. Warte, bis SwipeClean die Datei zurückgelesen und geprüft hat. Kontrolliere in der Dateien-App das Änderungsdatum und den abgeschlossenen Upload. Im Zweifel prüfe die neue Datei auf einem zweiten Gerät in iCloud Drive.
+
+**Nach der Neuinstallation** öffne **App-Backup & Wiederherstellung → Backup-Datei auswählen**. Wähle die neueste eigene `.swipebackup` nach Änderungsdatum und gib bei Bedarf den Code ein. Prüfe die Vorschau, erteile den Fotozugriff und entscheide, ob du Zugangsdaten und offene Vormerkungen übernehmen willst. Bestätige **Wiederherstellen**. Frühere Löschfreigaben verfallen. Richte anschließend die automatische Sicherung wieder ein. Microsoft kann [eine erneute Anmeldung verlangen](https://learn.microsoft.com/en-us/entra/identity-platform/refresh-tokens).
 
 ## OneDrive für private Microsoft-Konten
 
@@ -148,6 +161,8 @@ Bei einer einzelnen Notiz, einem Newsletter-Betreff oder einem OCR-Text lässt s
 
 ```sh
 node Tests/MacReaderTests.js
+xcrun swiftc SwipeClean/BackupFile.swift Tests/BackupFileTests.swift -o /tmp/SwipeClean-backup-tests
+/tmp/SwipeClean-backup-tests
 xcrun swiftc SwipeClean/ContactPair.swift Tests/ContactPairTests.swift -o /tmp/SwipeClean-contact-tests
 /tmp/SwipeClean-contact-tests
 xcrun swiftc SwipeClean/CleanupRules.swift Tests/CleanupRulesTests.swift -o /tmp/SwipeClean-rules-tests

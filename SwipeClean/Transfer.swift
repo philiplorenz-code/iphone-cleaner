@@ -10,6 +10,11 @@ struct CleanupSettings: View {
   @State private var reset = false
   var body: some View {
     Form {
+      NavigationLink {
+        BackupView()
+      } label: {
+        Label("App-Backup & Wiederherstellung", systemImage: "lock.icloud")
+      }
       Section {
         Toggle("Nur über WLAN", isOn: $wifi)
         Toggle("Nur am Strom", isOn: $power)

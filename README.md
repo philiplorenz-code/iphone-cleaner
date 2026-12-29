@@ -76,6 +76,8 @@ Wähle in Xcode **SwipeClean** als Ziel, richte [dein eigenes Team und deine Bun
 
 ## Was bleibt auf dem Gerät?
 
-Sortierstand und Bilderkennung bleiben lokal. SwipeClean merkt sich [Dateigrößen, Bildmerkmale und Dokumentkategorien](docs/Anleitung.md#lokale-analysen) über Neustarts hinweg. Für OneDrive, Paperless und den Mac-Helfer richtest du die Verbindung selbst ein. Die [optionale KI](docs/Anleitung.md#optionale-ki) ist zunächst ausgeschaltet. Vor jeder Anfrage siehst du den Text, den du an den gewählten Anbieter schickst. Schlüssel gehören in den Geräte-Schlüsselbund.
+SwipeClean wertet Bilder auf dem iPhone aus und speichert den Sortierstand lokal. SwipeClean merkt sich [Dateigrößen, Bildmerkmale und Dokumentkategorien](docs/Anleitung.md#lokale-analysen) über Neustarts hinweg. Für OneDrive, Paperless und den Mac-Helfer richtest du die Verbindung selbst ein. Die [optionale KI](docs/Anleitung.md#optionale-ki) ist zunächst ausgeschaltet. Vor jeder Anfrage siehst du den Text, den du an den gewählten Anbieter schickst. Schlüssel gehören in den Geräte-Schlüsselbund.
+
+**Vor einer Neuinstallation** kannst du ein [verschlüsseltes App-Backup in iCloud Drive](docs/Anleitung.md#app-backup-in-icloud-drive) einrichten. Es enthält auch die OneDrive-Anmeldung und gespeicherte API-Schlüssel. Bewahre den Wiederherstellungscode separat auf. Fotos und Videos sicherst du weiterhin unabhängig davon.
 
 [Anleitung und Tests](docs/Anleitung.md) · [Fehler melden](https://github.com/philiplorenz-code/iphone-cleaner/issues) · [Philip Lorenz](https://me.philiplorenz.com)

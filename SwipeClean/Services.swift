@@ -42,12 +42,14 @@ struct SecretRow: View {
         do {
           try Vault.set(name, text.trimmingCharacters(in: .whitespacesAndNewlines))
           text = ""
+          NotificationCenter.default.post(name: .backupChanged, object: nil)
           message = "Gespeichert"
         } catch { message = error.localizedDescription }
       }.disabled(text.isEmpty)
       Spacer()
       Button("Entfernen", role: .destructive) {
         SecItemDelete(Vault.query(name) as CFDictionary)
+        NotificationCenter.default.post(name: .backupChanged, object: nil)
         message = "Entfernt"
       }
     }.buttonStyle(.borderless)
@@ -143,6 +145,11 @@ struct ServiceSettings: View {
     Bundle.main.object(forInfoDictionaryKey: "PaperlessDefault") as? String ?? ""
   var body: some View {
     Form {
+      NavigationLink {
+        BackupView()
+      } label: {
+        Label("App-Backup & Wiederherstellung", systemImage: "lock.icloud")
+      }
       NavigationLink("Aufräumregeln & Lernen") { CleanupSettings() }
       Section("KI für einzelne Prüfungen") {
         Picker("Anbieter", selection: $provider) {

@@ -29,6 +29,7 @@ struct AnalysisRecord: Codable {
 
 // Single writer, owned by Library on the main actor. Only changed rows go to disk.
 final class AnalysisCache {
+  var onWrite: (() -> Void)?
   private var db: OpaquePointer?
   private var changes = Set<String>()
   private(set) var rows = [String: AnalysisRecord]()
@@ -130,6 +131,9 @@ final class AnalysisCache {
       guard sqlite3_step(stmt) == SQLITE_DONE else { return }
     }
     committed = execute("COMMIT")
-    if committed { changes.removeAll() }
+    if committed {
+      changes.removeAll()
+      onWrite?()
+    }
   }
 }

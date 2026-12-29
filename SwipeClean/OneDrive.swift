@@ -27,6 +27,22 @@ final class OneDrive: NSObject, ObservableObject, ASWebAuthenticationPresentatio
       kSecAttrService as String: "SwipeClean.OneDrive", kSecAttrAccount as String: client,
     ]
   }
+  var backupClient: String { client }
+  func backupToken() throws -> String? {
+    let value = try BackupKeys.read(key)
+    if connected && value == nil { throw BackupError.vault }
+    return value
+  }
+  func restoreToken(_ value: String) throws {
+    guard refreshing == nil, auth == nil, !value.isEmpty else {
+      throw DriveError("OneDrive-Anmeldung läuft oder ist ungültig.")
+    }
+    try saveToken(value)
+    token = ""
+    until = .distantPast
+    notice = nil
+    connected = true
+  }
   private func saved() -> String? {
     var query = key
     query[kSecReturnData as String] = true
@@ -47,6 +63,7 @@ final class OneDrive: NSObject, ObservableObject, ASWebAuthenticationPresentatio
       return
     }
     connected = false
+    NotificationCenter.default.post(name: .backupChanged, object: nil)
     token = ""
     until = .distantPast
   }
@@ -117,6 +134,13 @@ final class OneDrive: NSObject, ObservableObject, ASWebAuthenticationPresentatio
     else {
       throw DriveError("Microsoft konnte die Anmeldung nicht bestätigen. Bitte erneut verbinden.")
     }
+    try saveToken(refresh)
+    NotificationCenter.default.post(name: .backupChanged, object: nil)
+    token = access
+    until = Date().addingTimeInterval((json["expires_in"] as? Double ?? 3600) - 120)
+    connected = true
+  }
+  private func saveToken(_ refresh: String) throws {
     var values: [String: Any] = [
       kSecValueData as String: Data(refresh.utf8),
       kSecAttrAccessible as String: kSecAttrAccessibleWhenUnlockedThisDeviceOnly,
@@ -128,9 +152,6 @@ final class OneDrive: NSObject, ObservableObject, ASWebAuthenticationPresentatio
         || (result == errSecItemNotFound
           && SecItemAdd(values as CFDictionary, nil) == errSecSuccess)
     else { throw DriveError("Schlüsselbund nicht verfügbar.") }
-    token = access
-    until = Date().addingTimeInterval((json["expires_in"] as? Double ?? 3600) - 120)
-    connected = true
   }
   private var refreshing: Task<Void, Error>?
   func authorize() async throws -> String {

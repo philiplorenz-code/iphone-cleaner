@@ -22,6 +22,7 @@ struct ArchiveLedger: Codable {
   func save(_ root: String) throws {
     try JSONEncoder().encode(self).write(
       to: Self.url(root), options: [.atomic, .completeFileProtection])
+    NotificationCenter.default.post(name: .backupChanged, object: nil)
   }
   static func record(
     root: String, assetID: String, copies: [CloudCopy], hashes: [String], names: [String]

@@ -148,7 +148,10 @@ extension PHAsset {
         LibrarySnapshot(openCache: needsCache)
       }.value
       guard !Task.isCancelled else { return }
-      if let opened = snapshot.cache { cache = opened }
+      if let opened = snapshot.cache {
+        opened.onWrite = { NotificationCenter.default.post(name: .backupChanged, object: nil) }
+        cache = opened
+      }
       fetch = snapshot.fetch
       versions = snapshot.versions
       cache?.reconcile(versions)
@@ -179,6 +182,18 @@ extension PHAsset {
     cache?.update(id, version: version, edit: edit)
   }
 
+  func importAnalysis(_ values: [String: AnalysisRecord]) {
+    guard let cache else { return }
+    for (id, row) in values where row.version.modified != nil && versions[id] == row.version {
+      cache.update(id, version: row.version) { $0 = row }
+    }
+    cache.flush()
+    sizes = cache.rows.compactMapValues(\.bytes)
+    messengerIDs = albumIDs.union(
+      cache.rows.compactMap { $0.value.messenger == true ? $0.key : nil })
+    restoreGroups()
+    revision += 1
+  }
   func resetAnalysis() {
     messengerIDs = albumIDs
     cache?.reconcile([:])
