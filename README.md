@@ -88,7 +88,7 @@ cd iphone-cleaner
 open SwipeClean.xcodeproj
 ```
 
-Wähle in Xcode **SwipeClean** als Ziel, richte [dein eigenes Team und deine Bundle-ID](docs/Anleitung.md#auf-dem-iphone-installieren) ein und starte mit **⌘R**. Für die erste Runde genügen ein paar Testfotos. Nach dem Start erscheint **Heute**. Mit **⌘.** stoppst du den Lauf. Für Beiträge bitte die [lokalen Tests](docs/Anleitung.md#lokale-tests) ausführen und Änderungen an SwiftUI im Simulator prüfen. Das Repository hat keinen GitHub-Actions-Workflow.
+Wähle in Xcode **SwipeClean** als Ziel, richte [dein eigenes Team und deine Bundle-ID](docs/Anleitung.md#auf-dem-iphone-installieren) ein und starte mit **⌘R**. Für die erste Runde genügen ein paar Testfotos. Nach dem Start erscheint **Heute**. Mit **⌘.** stoppst du den Lauf. Für Beiträge bitte die [lokalen Tests](docs/Anleitung.md#lokale-tests) ausführen und Änderungen an SwiftUI im Simulator prüfen. Der separate [TestFlight-Workflow](.github/workflows/testflight.yml) startet manuell auf `main` und prüft standardmäßig nur die signierte IPA. [Einrichtung und optionaler Upload](docs/TestFlight.md).
 
 ## Was bleibt auf dem Gerät?
 

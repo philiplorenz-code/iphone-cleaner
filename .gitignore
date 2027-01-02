@@ -8,3 +8,5 @@ Local.xcconfig
 *.ipa
 *.xcarchive/
 .env
+
+*.p8
